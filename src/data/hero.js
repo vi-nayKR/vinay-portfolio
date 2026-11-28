@@ -1,7 +1,7 @@
 export const heroData = {
   name: 'Vinay',
-  tagline: 'Software Engineer',
-  subtitle: 'backend, full-stack & applied AI.',
-  description: 'Full-stack experience at Light & Wonder and Liminal Custody, plus co-founder engineering at Medha. I build backend workflows and applied-AI portfolio projects with explicit authorization, evaluation and human review—not unrestricted automation.',
-  techs: ['Python', 'TypeScript', 'Go', 'FastAPI', 'PostgreSQL', 'Redis', 'LangGraph', 'Docker', 'OpenTelemetry'],
+  tagline: 'Full Stack Software Engineer',
+  subtitle: 'Go (Golang), C# / .NET Core, Angular, AWS & PostgreSQL',
+  description: 'Full Stack Software Engineer with 3.5+ years of experience building high-concurrency Go microservices, enterprise Angular web applications, and robust RESTful APIs across fintech, regulated gaming, and SaaS.',
+  techs: ['Go', 'Angular', 'C# / .NET', 'PostgreSQL', 'Redis', 'AWS', 'Kubernetes', 'TypeScript', 'Docker'],
 };

@@ -29,9 +29,10 @@ function SectionRenderer({ id, onNavigate, theme }) {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && window.location.hash) {
       const hash = window.location.hash.replace('#', '');
       if (['home', 'skills', 'experience', 'projects', 'research', 'contact'].includes(hash)) {
+        window.history.replaceState(null, '', window.location.pathname);
         return hash;
       }
     }
@@ -74,6 +75,7 @@ export default function App() {
       const hash = window.location.hash.replace('#', '');
       if (['home', 'skills', 'experience', 'projects', 'research', 'contact'].includes(hash)) {
         setActiveTab(hash);
+        window.history.replaceState(null, '', window.location.pathname);
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -97,8 +99,8 @@ export default function App() {
 
   const switchTab = useCallback((id) => {
     setActiveTab(id);
-    if (typeof window !== 'undefined') {
-      window.location.hash = id;
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname);
     }
   }, []);
 

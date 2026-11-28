@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { soundService } from '../services/soundService.js';
+import { useState } from 'react';
 
 const desktopTabs = [
   { id: 'home', label: 'Home' },
@@ -94,16 +93,6 @@ export default function Navbar({
 }) {
   const themeId = currentTheme?.id || 'system';
   const isContactActive = activeTab === 'contact';
-  const [soundActive, setSoundActive] = useState(() => soundService.isEnabled());
-
-  useEffect(() => {
-    return soundService.subscribe((enabled) => setSoundActive(enabled));
-  }, []);
-
-  const handleSoundToggle = () => {
-    const next = soundService.toggleSound();
-    setSoundActive(next);
-  };
 
   return (
     <nav
@@ -170,30 +159,6 @@ export default function Navbar({
 
         {/* Right side actions */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Sound Toggle Button */}
-          <button
-            onClick={handleSoundToggle}
-            className="p-1.5 sm:p-2 rounded-xl border transition-all duration-200 hover:scale-105 cursor-pointer text-xs font-mono"
-            style={{
-              borderColor: soundActive ? 'var(--accent)' : 'var(--border-color)',
-              color: soundActive ? 'var(--accent)' : 'var(--text-muted)',
-              background: 'color-mix(in srgb, var(--bg-surface) 75%, transparent)',
-            }}
-            title={soundActive ? 'Sound Effects Enabled (Click to Mute)' : 'Sound Effects Muted (Click to Enable)'}
-            aria-label={soundActive ? 'Mute sound effects' : 'Enable sound effects'}
-          >
-            {soundActive ? (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-              </svg>
-            ) : (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
-              </svg>
-            )}
-          </button>
-
           {/* Horizontal Theme Selector */}
           <div
             className="flex items-center gap-0.5 p-0.5 sm:p-1 rounded-xl border"

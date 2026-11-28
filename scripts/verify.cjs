@@ -175,9 +175,9 @@ async function runProductionTestSuite() {
           };
         });
 
-        // Paged carousel: 6 projects in total, `perPage` (2 desktop/tablet, 1 phone) on screen
-        if (projData.total !== 6) {
-          failedTests.push(`[${vp.name}] projects carousel holds ${projData.total} projects (expected 6)`);
+        // Paged carousel: 7 projects in total, `perPage` (2 desktop/tablet, 1 phone) on screen
+        if (projData.total !== 7) {
+          failedTests.push(`[${vp.name}] projects carousel holds ${projData.total} projects (expected 7)`);
         }
         const expectedPerPage = vp.width >= 1024 ? 2 : 1;
         if (projData.perPage !== expectedPerPage || projData.cardCount !== expectedPerPage) {
@@ -339,27 +339,6 @@ async function runProductionTestSuite() {
       } else {
         failedTests.push(`Hero profile background is not white in Light theme (got ${avatarBg}, src=${avatarSrc})`);
       }
-
-      // Sound Toggle Check (turned on by default, mute/unmute icon toggles)
-      console.log('  Testing Sound Toggle Button...');
-      const muteBtn = page.locator('button[aria-label="Mute sound effects"]').first();
-      const isSoundOn = await muteBtn.isVisible();
-      if (isSoundOn) {
-        console.log(`  ✓ Sound enabled by default (Mute icon visible)`);
-        await muteBtn.click();
-        await page.waitForTimeout(100);
-        const unmuteBtn = page.locator('button[aria-label="Enable sound effects"]').first();
-        const isMuted = await unmuteBtn.isVisible();
-        if (isMuted) {
-          console.log(`  ✓ Sound successfully muted (Unmute icon visible)`);
-          await unmuteBtn.click(); // restore enabled
-          await page.waitForTimeout(100);
-        } else {
-          failedTests.push('Sound toggle failed to switch to muted icon');
-        }
-      } else {
-        failedTests.push('Sound not enabled by default');
-      }
     }
 
     // Compact header navigation stays visible below the desktop breakpoint.
@@ -373,11 +352,11 @@ async function runProductionTestSuite() {
       if ((await hamburger.count()) === 0 && await projBtn.isVisible()) {
         await projBtn.click();
         await page.waitForTimeout(300);
-        const currentHash = await page.evaluate(() => window.location.hash);
-        if (currentHash === '#projects') {
-          console.log('  ✓ Header tabs are visible and navigate to #projects without a hamburger');
+        const isProjVisible = await page.locator('#projects').isVisible();
+        if (isProjVisible) {
+          console.log('  ✓ Header tabs are visible and navigate to Projects with clean URL');
         } else {
-          failedTests.push(`Compact header navigation failed: expected #projects, got ${currentHash}`);
+          failedTests.push(`Compact header navigation failed: #projects section not visible`);
         }
       } else {
         failedTests.push('Compact header tabs missing or hamburger still visible');

@@ -154,15 +154,15 @@ export default function ExperienceSection() {
         <div className="hidden lg:flex [@media(max-height:820px)]:hidden flex-wrap items-center justify-center gap-3 mt-2 px-2 text-xs font-mono text-[var(--text-muted)] shrink-0">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border" style={{ borderColor: 'var(--border-color)', background: 'var(--card-bg)' }}>
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--accent)' }} />
-            3+ Years Production Engineering
+            3.5+ Years Production Engineering
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border" style={{ borderColor: 'var(--border-color)', background: 'var(--card-bg)' }}>
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--accent)' }} />
-            AI Features Built at 2 Companies
+            High-Concurrency Go &amp; C# APIs
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border" style={{ borderColor: 'var(--border-color)', background: 'var(--card-bg)' }}>
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--accent)' }} />
-            Python AI Services &amp; Go Platforms
+            Enterprise Angular &amp; Cloud DevOps
           </span>
         </div>
 
