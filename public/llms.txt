@@ -1,26 +1,24 @@
 # Vinay K R — Full Stack Software Engineer
 
-Full Stack Software Engineer with 3.5+ years of experience building enterprise Angular (2+) web applications, high-concurrency Go (Golang) microservices, and RESTful APIs using C#, ASP.NET Core, and Node.js/TypeScript across fintech, regulated gaming, and SaaS. Experienced in SQL Server, PostgreSQL, MySQL, Redis, RBAC/Auth0 security, Cypress E2E automation (700+ tests), AWS & Azure cloud, and Docker/Kubernetes GitOps CI/CD pipelines.
+Full Stack Software Engineer with 3.5+ years of experience building high-concurrency Go (Golang) backends, distributed systems, and enterprise Angular (2+) web applications across fintech, regulated gaming, and SaaS. Expertise in Go concurrency, PostgreSQL (pgx, PostGIS), SQL Server (SSMS, stored procedures, triggers), and Redis, paired with RxJS state management, Docker, Kubernetes (k3s), Argo CD, and AWS. Available for independent Go/Cloud contracting, fractional backend engagements, and remote product teams.
 
 ## Experience and Chronology
 
-- **Medha Innovations** (Founding Full-Stack Engineer, Mar 2026 – Present):
-  Co-designed full-stack booking and messaging platform across web (Angular/TypeScript), admin, and mobile surfaces backed by a 21-domain Go (Chi, pgx) and PostgreSQL modular monolith (~50 SQL migrations). Implemented PostgreSQL transaction propagation, row-level locking, PostGIS geospatial discovery, and Redis Pub/Sub real-time WebSockets (<300 ms p95 REST latency). Automated multi-environment CI/CD and GitOps on Kubernetes (k3s) with AWS, Sealed Secrets, and Traefik.
+- **Medha Innovations (Udyam Registered MSME)** (Founding Full-Stack Engineer, Mar 2026 – Nov 2026):
+  Architected a 21-domain Go (Chi, pgx, ~49.5K LOC) modular monolith and Angular/TypeScript web and admin interfaces across ~50 SQL migrations with domain interfaces, structured slog logging, RFC 7807 error contracts, and RS256 JWT RBAC. Built a context-propagated PostgreSQL transaction executor with row-level locking, PostGIS (GIST) spatial discovery, and composite-cursor keyset pagination (<300 ms p95 REST latency). Engineered a horizontally scalable WebSocket chat gateway using Go goroutines, bounded worker pools, and Redis Pub/Sub fan-out. Automated multi-environment CI/CD and GitOps pipelines via GitHub Actions, Docker, Kustomize, and Argo CD on Kubernetes (k3s) with AWS (S3, IAM), Sealed Secrets, default-deny NetworkPolicies, and Traefik ingress.
 
-- **Liminal Custody / First Answer India** (Software Engineer - Full Stack, Nov 2025 – Mar 2026):
-  Spearheaded Node.js-to-Go modernization of the Bitcoin input-resolution service, replacing 1,742–2,124 redundant RPC calls per large block with indexed UTXO lookups achieving sub-10 ms reads. Built REST APIs and Angular (2+) workflows for custody policy (TRM Labs screening, FATF Travel Rule, velocity limits) using Reactive Forms and RxJS. Implemented Redis-cached policy evaluations, atomic database transactions, cross-chain quote caching across 4 EVM networks, tenant RBAC, and step-up 2FA on AWS.
+- **Liminal Custody (First Answer India Services Pvt Ltd)** (Software Engineer - Full Stack, Nov 2025 – Mar 2026):
+  Spearheaded Node.js-to-Go modernization of the Bitcoin input-resolution microservice using concurrent Go worker pipelines and indexed UTXO lookups, replacing 1,742–2,124 redundant RPC calls per block and 58–70-hour bottlenecks with sub-10 ms reads. Developed Angular (2+) policy workflows (Reactive Forms, RxJS state management, route guards/interceptors) and REST APIs for a multi-tenant compliance engine (TRM Labs risk screening, FATF Travel Rule, transfer velocity limits) with atomic database transactions and Redis-cached evaluation. Implemented institutional quorum approvals, multi-tenant RBAC, Auth0 step-up 2FA, and Redis cross-chain quote caching across 4 EVM networks (Ethereum, Polygon, BSC, Base) with TTL and gas-buffer validation, deployed via Docker, GitLab CI/CD, and GitHub Actions to AWS.
 
-- **Light & Wonder / LNW India** (Senior Associate Software Engineer, Mar 2023 – Jul 2025):
-  Promoted from Full-Stack Intern & Associate SE. Developed Angular (2+) screens and C#/ASP.NET Core Web APIs with SQL Server for Cage-Credit financial workflows and settlements. Built high-throughput Go telemetry microservices and C#/.NET Core APIs for CONNEXUS tracking casino floor hardware. Authored 700+ Cypress E2E automation tests in CI/CD and resolved a critical Angular/RxJS WebSocket memory leak.
+- **Light & Wonder (LNW India Solutions Pvt Ltd)** (Senior Associate Software Engineer, Mar 2023 – Jul 2025):
+  Promoted from Associate Software Engineer & Full-Stack Intern. Built high-throughput Go telemetry-ingestion services and C#/.NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform collecting status and usage events across distributed casino floor hardware. Developed C#/ASP.NET Core Web APIs, SQL Server stored procedures/triggers across 100+ tables (Servizio audit automation), and modular Angular (2+) interfaces for regulated Cage-Credit financial workflows. Diagnosed and resolved a critical Angular/RxJS WebSocket subscription memory leak causing slot-machine terminals to hang after ~1 hour of continuous operation, restoring multi-day hardware uptime.
 
 ## Key Projects
 
-- **Medha Full-Stack Platform & Infrastructure** (https://github.com/medha-innovations):
-  21-domain Go modular monolith with context-carried PostgreSQL/PostGIS transactions, Redis Pub/Sub WebSockets, and zero-downtime Kubernetes GitOps rollouts via Argo CD and AWS.
 - **Distributed Payments & Ledger Engine** (https://github.com/vi-nayKR/payments):
-  Double-entry payment and ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox over NATS JetStream, and Redis idempotency keys in Docker.
+  Double-entry payment and ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox event streaming over NATS JetStream durable consumers, and Redis idempotency keys in Docker.
 - **Cloud-Native Kubernetes Resilience Suite** (https://github.com/vi-nayKR/k8s-resilience):
-  Cloud-native reliability suite in Go enforcing Conftest/Rego admission guardrails on Kustomize overlays, 99.5% SLO health probes, and automated Kubernetes chaos recovery playbooks.
+  Cloud-native reliability and policy suite in Go and Bash enforcing Conftest/Rego admission/manifest guardrails on Kustomize overlays, 99.5% SLO health probes, and 7 automated Kubernetes chaos/failure recovery playbooks.
 
 ## Education & Publications
 
@@ -32,5 +30,4 @@ Full Stack Software Engineer with 3.5+ years of experience building enterprise A
 - Portfolio: https://portfolio.vinaykr.workers.dev
 - Résumé: https://portfolio.vinaykr.workers.dev/resumes/Vinay_KR_FullStack_Software_Engineer_Resume.pdf
 - GitHub: https://github.com/vi-nayKR
-- LinkedIn: https://linkedin.com/in/vi-naykr
 - Email: vinayravindranatha@gmail.com

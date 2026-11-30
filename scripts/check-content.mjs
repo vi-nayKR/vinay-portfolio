@@ -16,7 +16,7 @@ assert.equal(projectsData.highlights.length, 7);
 const experiences = experienceData.experiences;
 assert.equal(experiences.find(e => e.slug === 'light-and-wonder-employment').period, 'Mar 2023 – Jul 2025');
 assert.equal(experiences.find(e => e.slug === 'liminal-custody').period, 'Nov 2025 – Mar 2026');
-assert.equal(experiences.find(e => e.slug === 'medha-innovations').period, 'Mar 2026 – Present');
+assert.equal(experiences.find(e => e.slug === 'medha-innovations').period, 'Mar 2026 – Nov 2026');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/resumes/manifest.json'), 'utf8'));
 for (const [name, expected] of Object.entries(manifest.files)) {
@@ -29,8 +29,9 @@ assert.equal(resumeData.url, `/resumes/${manifest.preferred}`);
 
 for (const image of resumeData.pageImages) {
   const bytes = fs.readFileSync(path.join(root, 'public', image));
-  assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
-  assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+  const isWebp = bytes.subarray(0, 4).toString() === 'RIFF' && bytes.subarray(8, 12).toString() === 'WEBP';
+  const isPng = bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  assert(isWebp || isPng, `Unsupported resume preview image format: ${image}`);
 }
 
 console.log('PASS: portfolio data, resume hashes, and page images are valid!');

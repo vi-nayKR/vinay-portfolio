@@ -5,10 +5,10 @@ Repository: `vi-nayKR/vinay-portfolio` — Built with React 19, Vite 8, Tailwind
 
 ## Overview
 
-Full Stack Software Engineer portfolio showcasing 3.5+ years of experience across enterprise fintech, regulated gaming, and SaaS:
-- **Founding Full-Stack Engineer** at Medha Innovations (Go, Angular, PostgreSQL, PostGIS, Redis, Kubernetes k3s, Argo CD, AWS)
-- **Software Engineer - Full Stack** at Liminal Custody (Go, Angular, Node.js, PostgreSQL, Redis, Auth0, EVM networks, AWS)
-- **Senior Associate Software Engineer** at Light & Wonder (Angular, C# / ASP.NET Core, SQL Server, Go telemetry, Azure, Cypress 700+ tests)
+Full Stack Software Engineer portfolio showcasing 3.5+ years of experience building high-concurrency Go (Golang) backends, distributed systems, and enterprise Angular (2+) web applications across fintech, regulated gaming, and SaaS:
+- **Founding Full-Stack Engineer** at Medha Innovations (Mar 2026 – Nov 2026 — Go, Angular, PostgreSQL, PostGIS, Redis, Kubernetes k3s, Argo CD, AWS)
+- **Software Engineer - Full Stack** at Liminal Custody (Nov 2025 – Mar 2026 — Go, Angular, Node.js, PostgreSQL, Redis, Auth0, 4 EVM networks, AWS)
+- **Senior Associate Software Engineer** at Light & Wonder (Mar 2023 – Jul 2025 — Go telemetry, C# / ASP.NET Core, SQL Server, Angular, RxJS, WebSockets)
 
 ## Develop and Verify
 
@@ -36,4 +36,4 @@ npm run verify
 
 - Preferred PDF: `public/resumes/Vinay_KR_FullStack_Software_Engineer_Resume.pdf` (1-page A4 format)
 - Compatibility copies: `Vinay_K_R_Software_Engineer_Resume_ATS.pdf`, `Vinay_K_R_Software_Engineer_Resume.pdf`
-- Page previews: `public/resumes/pages/page-1.webp`
+- Page previews: `public/resumes/pages/page-1.png`
