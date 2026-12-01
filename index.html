@@ -2,25 +2,64 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Vinay K R — Full Stack Software Engineer specializing in Go (Golang), Angular, Distributed Systems, PostgreSQL, Kubernetes, and AWS with 3.5+ years of experience." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>Vinay K R | Full Stack Engineer</title>
+    <meta
+      name="description"
+      content="Vinay K R — Full Stack Engineer with 3.5+ years of experience building high-concurrency Go (Golang), Node.js, and .NET backends, distributed systems, and enterprise React and Angular applications."
+    />
     <meta name="theme-color" content="#0d1117" />
-    <meta property="og:title" content="Vinay K R | Full Stack Software Engineer — Go, Angular & AWS" />
-    <meta property="og:description" content="Full Stack Software Engineer building high-concurrency Go backends, distributed systems, enterprise Angular applications, and cloud-native GitOps infrastructure." />
+    <meta property="og:title" content="Vinay K R | Full Stack Engineer — Go, Node.js, React & Angular" />
+    <meta
+      property="og:description"
+      content="Full Stack Engineer building high-concurrency Go, Node.js, and .NET backends, distributed systems, and React/Angular web applications across fintech, gaming, and SaaS."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://portfolio.vinaykr.workers.dev/" />
     <meta property="og:image" content="https://portfolio.vinaykr.workers.dev/images/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://portfolio.vinaykr.workers.dev/" />
-    <title>Vinay K R | Full Stack Software Engineer</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme') || 'system';
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const resolved = saved === 'system' ? (prefersDark ? 'dark' : 'light') : saved;
+          document.documentElement.classList.add(resolved === 'dark' ? 'theme-dark' : 'theme-light');
+          document.documentElement.dataset.theme = saved;
+        } catch {
+          document.documentElement.classList.add('theme-light');
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
-    <noscript>Vinay K R — Full Stack Software Engineer with 3.5+ years of experience across Medha Innovations, Liminal Custody, and Light &amp; Wonder building high-concurrency Go backends, distributed systems, and enterprise Angular applications. <a href="/resumes/Vinay_KR_FullStack_Software_Engineer_Resume.pdf">Download the current résumé</a>.</noscript>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <noscript>
+      <div style="max-width: 720px; margin: 2rem auto; padding: 1rem; font-family: system-ui, sans-serif;">
+        <h1>Vinay K R — Full Stack Engineer</h1>
+        <p>
+          Full Stack Engineer with 3.5+ years of experience building high-concurrency Go (Golang),
+          Node.js, and .NET backends, distributed systems, and React/Angular web applications.
+        </p>
+        <p>
+          <a href="/resumes/Vinay_KR_Resume.pdf">Download Resume (PDF)</a> ·
+          <a href="https://github.com/vi-nayKR">GitHub</a> ·
+          <a href="https://linkedin.com/in/vi-naykr">LinkedIn</a>
+        </p>
+      </div>
+    </noscript>
+
+    <div id="app"></div>
+    <script type="module" src="/src/app.js"></script>
   </body>
 </html>

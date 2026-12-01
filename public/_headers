@@ -1,4 +1,4 @@
-# Cloudflare static-assets headers (copied into dist/ by Vite)
+# Cloudflare static-assets headers (copied into dist/ by scripts/build.mjs)
 
 /*
   X-Content-Type-Options: nosniff
