@@ -3,7 +3,9 @@ export const portfolioData = {
     firstName: 'Vinay',
     name: 'Vinay K R',
     role: 'Full Stack Engineer',
+    subtitle: 'Go, Node.js, C# / .NET, React & Angular',
     location: 'Bengaluru, India',
+    availability: 'Open to Opportunities',
     summary:
       'Full Stack Engineer with 3.5+ years of experience building high-concurrency Go (Golang), Node.js, and .NET backends, distributed systems, and enterprise React and Angular (2+) web applications across fintech, regulated gaming, and SaaS.',
     stackHighlight: [
@@ -25,15 +27,9 @@ export const portfolioData = {
     resumeUpdated: 'Dec 2026',
   },
 
-  metrics: [
-    { value: '3.5+ yrs', label: 'Engineering experience' },
-    { value: '21 domains', label: 'Go modular monolith' },
-    { value: '<300 ms', label: 'p95 REST latency' },
-    { value: '7 drills', label: 'K8s chaos playbooks' },
-  ],
-
   skills: [
     {
+      index: '01',
       title: 'Frontend',
       items: [
         'React',
@@ -48,6 +44,7 @@ export const portfolioData = {
       ],
     },
     {
+      index: '02',
       title: 'Backend & Distributed Systems',
       items: [
         'Go (Chi, pgx, gRPC)',
@@ -61,6 +58,7 @@ export const portfolioData = {
       ],
     },
     {
+      index: '03',
       title: 'Databases, Caching & Security',
       items: [
         'PostgreSQL (PostGIS)',
@@ -73,6 +71,7 @@ export const portfolioData = {
       ],
     },
     {
+      index: '04',
       title: 'Cloud, DevOps & Observability',
       items: [
         'AWS (S3, IAM, CloudWatch, ECS, ALB)',
