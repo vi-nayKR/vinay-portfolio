@@ -11,15 +11,15 @@ const NAV_ITEMS = [
   { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'education', label: 'Research' },
+  { id: 'education', label: 'Education' },
   { id: 'contact', label: 'Contact' },
 ];
 
 const PROJECT_FILTERS = [
   { id: 'all', label: 'All Projects' },
-  { id: 'backend', label: 'Backend & Ledger' },
+  { id: 'fullstack', label: 'Full-Stack & SaaS' },
+  { id: 'backend', label: 'Backend & Distributed' },
   { id: 'cloud', label: 'Cloud & K8s' },
-  { id: 'fullstack', label: 'Full-Stack & ML' },
 ];
 
 const ICONS = {
@@ -32,14 +32,15 @@ const ICONS = {
   fileText: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
   download: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   send: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+  phone: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+  mail: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+  globe: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
 };
 
 let activeSectionId = 'about';
-let isProgrammaticScroll = false;
-let scrollAnimationFrame = 0;
 
 function escapeHtml(value) {
-  return String(value)
+  return String(value ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -48,7 +49,7 @@ function escapeHtml(value) {
 }
 
 function prefersReducedMotion() {
-  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
 function getPreferredTheme() {
@@ -63,7 +64,7 @@ function getPreferredTheme() {
 
 function resolveTheme(themeId) {
   if (themeId === 'system') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   return themeId;
 }
@@ -99,7 +100,7 @@ function applyTheme(themeId) {
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', resolved === 'dark' ? '#000000' : '#ffffff');
+    themeMeta.setAttribute('content', resolved === 'dark' ? '#070b14' : '#f8fafc');
   }
 
   try {
@@ -118,6 +119,7 @@ function applyTheme(themeId) {
 }
 
 function setActiveNav(sectionId) {
+  if (!sectionId) return;
   activeSectionId = sectionId;
   document.querySelectorAll('[data-nav-link]').forEach((link) => {
     link.setAttribute('aria-current', String(link.dataset.navLink === sectionId));
@@ -126,129 +128,6 @@ function setActiveNav(sectionId) {
     link.setAttribute('aria-current', String(link.dataset.mobileLink === sectionId));
   });
   moveSlidingIndicator('.nav-links', '[aria-current="true"]', '.nav-indicator');
-}
-
-let wheelTargetY = 0;
-let wheelCurrentY = 0;
-let wheelRaf = 0;
-
-function cancelWheelInertia() {
-  if (wheelRaf) {
-    cancelAnimationFrame(wheelRaf);
-    wheelRaf = 0;
-  }
-  wheelTargetY = window.scrollY;
-  wheelCurrentY = window.scrollY;
-}
-
-function setupFluidWheelScroll() {
-  if (prefersReducedMotion()) return;
-  if ('ontouchstart' in window && navigator.maxTouchPoints > 0 && window.innerWidth < 1024) return;
-
-  wheelCurrentY = window.scrollY;
-  wheelTargetY = window.scrollY;
-
-  const tick = () => {
-    const diff = wheelTargetY - wheelCurrentY;
-    if (Math.abs(diff) < 0.45) {
-      window.scrollTo(0, Math.round(wheelTargetY));
-      wheelCurrentY = wheelTargetY;
-      wheelRaf = 0;
-      return;
-    }
-    wheelCurrentY += diff * 0.13;
-    window.scrollTo(0, wheelCurrentY);
-    wheelRaf = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener(
-    'wheel',
-    (e) => {
-      if (e.ctrlKey || e.metaKey) return;
-      const openDialog = document.querySelector('dialog[open]');
-      if (openDialog) return;
-      if (e.target.closest('.filter-bar-wrap') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-
-      e.preventDefault();
-      if (scrollAnimationFrame) {
-        cancelAnimationFrame(scrollAnimationFrame);
-        scrollAnimationFrame = 0;
-        isProgrammaticScroll = false;
-      }
-
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      if (!wheelRaf) {
-        wheelCurrentY = window.scrollY;
-        wheelTargetY = window.scrollY;
-      }
-      const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-      wheelTargetY = Math.min(maxScroll, Math.max(0, wheelTargetY + delta));
-
-      if (!wheelRaf) {
-        wheelRaf = requestAnimationFrame(tick);
-      }
-    },
-    { passive: false }
-  );
-
-  window.addEventListener('pointerdown', cancelWheelInertia, { passive: true });
-  window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
-      cancelWheelInertia();
-    }
-  });
-}
-
-function smoothScrollToSection(sectionId) {
-  const target = document.getElementById(sectionId);
-  if (!target) return;
-
-  setActiveNav(sectionId);
-  cancelWheelInertia();
-
-  const header = document.querySelector('.site-header');
-  const headerOffset = (header ? header.offsetHeight : 64) + 16;
-  const targetTop = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset);
-
-  if (prefersReducedMotion()) {
-    window.scrollTo(0, targetTop);
-    return;
-  }
-
-  if (scrollAnimationFrame) {
-    cancelAnimationFrame(scrollAnimationFrame);
-  }
-
-  const startY = window.scrollY;
-  const distance = targetTop - startY;
-  if (Math.abs(distance) < 4) return;
-
-  const duration = Math.min(820, Math.max(440, Math.abs(distance) * 0.46));
-  const startTime = performance.now();
-  isProgrammaticScroll = true;
-
-  const easeInOutQuart = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
-
-  function step(now) {
-    const elapsed = now - startTime;
-    const progress = Math.min(1, elapsed / duration);
-    const eased = easeInOutQuart(progress);
-    const nextY = startY + distance * eased;
-    window.scrollTo(0, nextY);
-    wheelCurrentY = nextY;
-    wheelTargetY = nextY;
-
-    if (progress < 1) {
-      scrollAnimationFrame = requestAnimationFrame(step);
-    } else {
-      scrollAnimationFrame = 0;
-      setTimeout(() => {
-        isProgrammaticScroll = false;
-      }, 80);
-    }
-  }
-
-  scrollAnimationFrame = requestAnimationFrame(step);
 }
 
 function renderProjectsGrid(filterId) {
@@ -261,46 +140,68 @@ function renderProjectsGrid(filterId) {
       : portfolioData.projects.filter((p) => p.category === filterId);
 
   container.innerHTML = filtered
-    .map(
-      (project, idx) => `
-      <article class="card project-card" data-project-card style="animation-delay: ${idx * 55}ms">
-        <div>
+    .map((project) => {
+      const isFeatured = filterId === 'all' && project.id === 'medha';
+      const bullets = Array.isArray(project.bullets) ? project.bullets : [];
+      const hasRepo = Boolean(project.repoUrl);
+
+      return `
+      <article class="card project-card${isFeatured ? ' project-card--featured' : ''}" data-project-card data-project-id="${escapeHtml(project.id)}">
+        <div class="project-card-main">
           <div class="project-head">
-            <span class="chip chip-accent">${escapeHtml(project.badge)}</span>
+            <div class="project-meta-row">
+              <span class="chip chip-accent">${escapeHtml(project.badge)}</span>
+              ${project.period ? `<span class="project-period">${escapeHtml(project.period)}</span>` : ''}
+            </div>
             <h3 class="project-title">${escapeHtml(project.title)}</h3>
+            ${project.subtitle ? `<p class="project-subtitle">${escapeHtml(project.subtitle)}</p>` : ''}
           </div>
-          <p class="project-summary">${escapeHtml(project.summary)}</p>
+          ${
+            bullets.length > 0
+              ? `<ul class="project-bullets${isFeatured ? ' project-bullets--grid' : ''}">
+                  ${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+                </ul>`
+              : ''
+          }
         </div>
-        <div>
-          <div class="chips">
+        <div class="project-card-foot">
+          <div class="chips" aria-label="${escapeHtml(project.title)} tech stack">
             ${project.stack.map((tech) => `<span class="chip">${escapeHtml(tech)}</span>`).join('')}
           </div>
-          <div class="project-links">
-            ${project.links
-              .map(
-                (link) => `
-                <a class="btn btn-sm" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
-                  ${escapeHtml(link.label)} ${ICONS.arrowUpRight}
-                </a>`
-              )
-              .join('')}
-          </div>
+          ${
+            hasRepo
+              ? `<div class="project-links">
+                  <a class="btn btn-sm" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
+                    ${escapeHtml(project.repoLabel || 'GitHub')} ${ICONS.arrowUpRight}
+                  </a>
+                </div>`
+              : ''
+          }
         </div>
-      </article>`
-    )
+      </article>`;
+    })
     .join('');
 }
 
 function renderApp() {
-  const { profile, skills, experience, education, publication, leetcode, contact } = portfolioData;
+  const { profile, skills, experience, education, publication, contact } = portfolioData;
   const currentTheme = getPreferredTheme();
+
+  const identityLinks = [
+    { label: profile.phone, href: profile.phoneHref, icon: ICONS.phone, external: false },
+    { label: profile.email, href: profile.emailHref, icon: ICONS.mail, external: false },
+    { label: profile.linkedinLabel, href: profile.linkedinUrl, icon: ICONS.arrowUpRight, external: true },
+    { label: profile.githubLabel, href: profile.githubUrl, icon: ICONS.arrowUpRight, external: true },
+    { label: profile.portfolioLabel, href: profile.portfolioUrl, icon: ICONS.globe, external: true },
+  ];
 
   const app = document.getElementById('app');
   app.innerHTML = `
     <header class="site-header" id="site-header">
       <div class="container nav-inner">
-        <a href="#about" class="brand" data-smooth-target="about" aria-label="Vinay K R — Home">
-          <span class="brand-script">Vinay</span>
+        <a href="#about" class="brand" data-smooth-target="about" aria-label="${escapeHtml(profile.name)} — Home">
+          <span class="brand-monogram" aria-hidden="true">VKR</span>
+          <span class="brand-name">${escapeHtml(profile.name)}</span>
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
@@ -320,7 +221,9 @@ function renderApp() {
                 type="button"
                 class="theme-btn"
                 data-theme-id="${t.id}"
+                data-theme-choice="${t.id}"
                 aria-pressed="${String(t.id === currentTheme)}"
+                aria-label="${escapeHtml(t.label)} theme"
                 title="${escapeHtml(t.label)} theme"
               >
                 ${ICONS[t.icon]}
@@ -342,8 +245,8 @@ function renderApp() {
         </div>
       </div>
 
-      <div id="mobile-nav-wrap" class="mobile-nav-wrap">
-        <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+      <div id="mobile-nav-wrap" class="mobile-nav-wrap" aria-hidden="true">
+        <nav id="mobile-nav" class="mobile-nav container" aria-label="Mobile navigation">
           ${NAV_ITEMS.map(
             (item, idx) =>
               `<a class="nav-link" href="#${item.id}" data-mobile-link="${item.id}" data-smooth-target="${item.id}" ${idx === 0 ? 'aria-current="true"' : ''}>${escapeHtml(item.label)}</a>`
@@ -355,88 +258,115 @@ function renderApp() {
     </header>
 
     <main>
-      <!-- Hero / About -->
+      <!-- Hero / Identity -->
       <section id="about" class="hero">
         <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="container">
           <div class="hero-grid">
-            <div>
-              <h1 class="hero-title">
-                Hi, I'm <span class="gradient-text">${escapeHtml(profile.name)}</span>
-              </h1>
-              <p class="hero-role">${escapeHtml(profile.role)} · ${escapeHtml(profile.subtitle)}</p>
+            <div class="hero-copy">
+              <div class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>${escapeHtml(profile.availability)} · ${escapeHtml(profile.location)}</span>
+              </div>
+
+              <h1 class="hero-title">${escapeHtml(profile.name)}</h1>
+              <p class="hero-role">${escapeHtml(profile.role)}</p>
               <p class="hero-summary">${escapeHtml(profile.summary)}</p>
 
               <div class="hero-actions">
                 <a class="btn btn-primary" href="#projects" data-smooth-target="projects">View Projects</a>
                 <button type="button" class="btn" id="open-resume-btn">${ICONS.fileText} Preview Resume</button>
-                <a class="btn" href="${escapeHtml(profile.resumeUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.download} PDF</a>
-                <a class="btn" href="${escapeHtml(contact.links[1].href)}" target="_blank" rel="noopener noreferrer">GitHub ${ICONS.arrowUpRight}</a>
+                <a class="btn" href="${escapeHtml(profile.resumeUrl)}" download>${ICONS.download} Download PDF</a>
+                <a class="btn" href="${escapeHtml(profile.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub ${ICONS.arrowUpRight}</a>
               </div>
 
-              <div class="chips" aria-label="Core stack">
+              <div class="identity-strip" aria-label="Direct identity and profile links">
+                ${identityLinks
+                  .map(
+                    (item) => `
+                    <a
+                      class="identity-link"
+                      href="${escapeHtml(item.href)}"
+                      ${item.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                    >
+                      ${item.icon}
+                      <span>${escapeHtml(item.label)}</span>
+                    </a>`
+                  )
+                  .join('')}
+              </div>
+
+              <div class="hero-stack" aria-label="Core stack">
                 ${profile.stackHighlight.map((item) => `<span class="chip chip-accent">${escapeHtml(item)}</span>`).join('')}
               </div>
             </div>
 
-            <div class="hud-avatar-wrap">
-              <div class="hud-avatar-glow" aria-hidden="true"></div>
-              <div class="hud-frame">
-                <span class="hud-corner hud-tl" aria-hidden="true"></span>
-                <span class="hud-corner hud-tr" aria-hidden="true"></span>
-                <span class="hud-corner hud-bl" aria-hidden="true"></span>
-                <span class="hud-corner hud-br" aria-hidden="true"></span>
-                <div class="hud-photo">
-                  <img
-                    id="hero-avatar-dark"
-                    class="hud-photo-img hud-photo-dark"
-                    src="${escapeHtml(profile.avatarDark)}"
-                    onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
-                    alt="${escapeHtml(profile.name)}"
-                    width="212"
-                    height="212"
-                  />
-                  <img
-                    id="hero-avatar-light"
-                    class="hud-photo-img hud-photo-light"
-                    src="${escapeHtml(profile.avatarLight)}"
-                    onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
-                    alt="${escapeHtml(profile.name)}"
-                    width="212"
-                    height="212"
-                  />
+            <div class="hero-portrait-col">
+              <div class="portrait-card">
+                <div class="hud-avatar-wrap">
+                  <div class="hud-avatar-glow" aria-hidden="true"></div>
+                  <div class="hud-frame">
+                    <span class="hud-corner hud-tl" aria-hidden="true"></span>
+                    <span class="hud-corner hud-tr" aria-hidden="true"></span>
+                    <span class="hud-corner hud-bl" aria-hidden="true"></span>
+                    <span class="hud-corner hud-br" aria-hidden="true"></span>
+                    <div class="hud-photo">
+                      <img
+                        id="hero-avatar-dark"
+                        class="hud-photo-img hud-photo-dark"
+                        src="${escapeHtml(profile.avatarDark)}"
+                        onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
+                        alt="${escapeHtml(profile.name)} portrait"
+                        width="240"
+                        height="240"
+                      />
+                      <img
+                        id="hero-avatar-light"
+                        class="hud-photo-img hud-photo-light"
+                        src="${escapeHtml(profile.avatarLight)}"
+                        onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
+                        alt="${escapeHtml(profile.name)} portrait"
+                        width="240"
+                        height="240"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="portrait-meta">
+                  <div class="portrait-meta-row">
+                    <span class="portrait-meta-label">Experience</span>
+                    <span class="portrait-meta-value">3+ Years</span>
+                  </div>
+                  <div class="portrait-meta-row">
+                    <span class="portrait-meta-label">Primary Stack</span>
+                    <span class="portrait-meta-value">Go · Node.js · .NET · React · Angular</span>
+                  </div>
+                  <div class="portrait-meta-row">
+                    <span class="portrait-meta-label">Availability</span>
+                    <span class="portrait-meta-value portrait-meta-status">${escapeHtml(profile.availability)}</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-
-          <div class="leetcode-strip" aria-label="Problem solving summary">
-            <div class="leetcode-stats" id="leetcode-stats">
-              <span><strong>LeetCode:</strong> ${leetcode.snapshot.solved.All} solved (${leetcode.snapshot.solved.Easy}E / ${leetcode.snapshot.solved.Medium}M / ${leetcode.snapshot.solved.Hard}H)</span>
-              <span><strong>NeetCode 250:</strong> ${leetcode.snapshot.neetcode['NEETCODE 250'].solved}/${leetcode.snapshot.neetcode['NEETCODE 250'].total}</span>
-            </div>
-            <a class="leetcode-link" href="${escapeHtml(leetcode.profileUrl)}" target="_blank" rel="noopener noreferrer">
-              leetcode.com/u/vi-nayKR ${ICONS.arrowUpRight}
-            </a>
-          </div>
         </div>
       </section>
 
-      <!-- Skills -->
-      <section id="skills" class="section section-alt reveal">
+      <!-- Technical Skills -->
+      <section id="skills" class="section section-alt">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">01 · Tech Stack</div>
+            <div class="eyebrow">01 · Technical Skills</div>
             <h2 class="section-title">Technical Skills</h2>
-            <p class="section-subtitle">Production technologies used across fintech, regulated gaming, and SaaS platforms.</p>
+            <p class="section-subtitle">Production technologies across backend concurrency, enterprise frontends, relational &amp; cache engines, and cloud-native observability.</p>
           </div>
-          <div class="grid-2">
+          <div class="grid-2 skills-grid">
             ${skills
               .map(
                 (group) => `
-                <article class="card">
+                <article class="card skill-card" data-skill-group="${escapeHtml(group.id)}">
                   <div class="skill-card-head">
-                    <h3 class="project-title">${escapeHtml(group.title)}</h3>
+                    <h3 class="card-title">${escapeHtml(group.title)}</h3>
                     <span class="skill-index">${escapeHtml(group.index)}</span>
                   </div>
                   <div class="chips">
@@ -449,44 +379,54 @@ function renderApp() {
         </div>
       </section>
 
-      <!-- Experience -->
-      <section id="experience" class="section reveal">
+      <!-- Professional Experience -->
+      <section id="experience" class="section">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">02 · Career</div>
+            <div class="eyebrow">02 · Experience</div>
             <h2 class="section-title">Professional Experience</h2>
-            <p class="section-subtitle">3.5+ years shipping reliable backend systems, custody policy engines, and enterprise web frontends.</p>
+            <p class="section-subtitle">3+ years delivering distributed MPC custody pipelines, real-time casino telemetry platforms, and modern React &amp; Angular frontends.</p>
           </div>
           <div class="timeline">
             ${experience
-              .map(
-                (exp) => `
+              .map((exp) => {
+                const promotionNote = exp.promotionNote ? String(exp.promotionNote).trim() : '';
+                return `
                 <article class="card timeline-item" data-experience-card>
-                  <div class="exp-top">
-                    <h3 class="exp-company">${escapeHtml(exp.company)}</h3>
-                    <span class="exp-period">${escapeHtml(exp.period)}</span>
+                  <div class="exp-header">
+                    <div class="exp-heading">
+                      <h3 class="exp-role-title">${escapeHtml(exp.role)}</h3>
+                      <div class="exp-org-line">
+                        <span class="exp-company">${escapeHtml(exp.company)}</span>
+                        ${exp.legalEntity ? `<span class="exp-legal">(${escapeHtml(exp.legalEntity)})</span>` : ''}
+                      </div>
+                      ${promotionNote ? `<p class="exp-promotion">${escapeHtml(promotionNote)}</p>` : ''}
+                    </div>
+                    <div class="exp-meta-right">
+                      <span class="exp-period">${escapeHtml(exp.period)}</span>
+                      <span class="exp-location">${escapeHtml(exp.location)}</span>
+                    </div>
                   </div>
-                  <p class="exp-role">${escapeHtml(exp.role)} · ${escapeHtml(exp.meta)} · ${escapeHtml(exp.location)}</p>
                   <ul class="exp-bullets">
                     ${exp.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
                   </ul>
-                  <div class="chips">
+                  <div class="chips" aria-label="${escapeHtml(exp.company)} technologies">
                     ${exp.tags.map((t) => `<span class="chip chip-accent">${escapeHtml(t)}</span>`).join('')}
                   </div>
-                </article>`
-              )
+                </article>`;
+              })
               .join('')}
           </div>
         </div>
       </section>
 
       <!-- Projects -->
-      <section id="projects" class="section section-alt reveal">
+      <section id="projects" class="section section-alt">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">03 · Engineering Work</div>
+            <div class="eyebrow">03 · Projects</div>
             <h2 class="section-title">Featured Projects</h2>
-            <p class="section-subtitle">Public repositories aligned with my resume and GitHub profile.</p>
+            <p class="section-subtitle">Independent multi-domain SaaS architecture, distributed Go financial microservices, and automated Kubernetes resilience tooling.</p>
           </div>
 
           <div class="filter-bar-wrap">
@@ -498,6 +438,7 @@ function renderApp() {
                   type="button"
                   class="filter-btn"
                   data-project-filter="${f.id}"
+                  data-filter="${f.id}"
                   aria-pressed="${String(idx === 0)}"
                 >
                   ${escapeHtml(f.label)}
@@ -506,12 +447,12 @@ function renderApp() {
             </div>
           </div>
 
-          <div id="projects-grid" class="grid-2"></div>
+          <div id="projects-grid" class="grid-2 projects-grid"></div>
         </div>
       </section>
 
       <!-- Education & Publication -->
-      <section id="education" class="section reveal">
+      <section id="education" class="section">
         <div class="container">
           <div class="section-header">
             <div class="eyebrow">04 · Academic &amp; Research</div>
@@ -519,46 +460,44 @@ function renderApp() {
           </div>
 
           <div class="research-grid">
-            <article class="card">
-              <div class="project-head">
-                <span class="chip chip-accent">${escapeHtml(publication.venue)}</span>
-                <h3 class="project-title">${escapeHtml(publication.title)}</h3>
-              </div>
-              <p class="project-summary">${escapeHtml(publication.summary)}</p>
-              <p class="doi-line">DOI: ${escapeHtml(publication.doi)}</p>
-              <div class="project-links">
-                ${publication.links
-                  .map(
-                    (link) => `
-                    <a class="btn btn-sm" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">
-                      ${escapeHtml(link.label)} ${ICONS.arrowUpRight}
-                    </a>`
-                  )
-                  .join('')}
-              </div>
-              <div class="research-thumb">
-                <img src="${escapeHtml(publication.thumbnail)}" alt="Market-data terminal and ML forecast visualization" />
-              </div>
-            </article>
-
             <article class="card education-card">
-              <div>
-                <div class="eyebrow" style="margin-bottom: 0.4rem;">Undergraduate Degree</div>
-                <h3 class="project-title">${escapeHtml(education.degree)}</h3>
-                <p class="project-summary">${escapeHtml(education.school)}</p>
-                <div class="chips" style="margin-top: 1rem;">
+              <div class="education-main">
+                <div class="card-meta-row">
                   <span class="chip chip-accent">${escapeHtml(education.period)}</span>
                   <span class="chip">CGPA: ${escapeHtml(education.cgpa)}</span>
                 </div>
+                <h3 class="card-title">${escapeHtml(education.degree)}</h3>
+                <p class="card-subtitle">${escapeHtml(education.school)}</p>
               </div>
               <div class="education-resume-box">
-                <p class="project-summary" style="margin-top: 0; font-size: 0.86rem;">
-                  Want the full 1-page printable overview? View or download the latest PDF resume directly.
+                <p class="education-resume-copy">
+                  Need the 1-page printable overview? Preview or download the ATS-friendly PDF resume directly.
                 </p>
                 <div class="project-links">
                   <button type="button" class="btn btn-sm btn-primary" id="open-resume-btn-2">${ICONS.fileText} Preview Resume</button>
-                  <a class="btn btn-sm" href="${escapeHtml(profile.resumeUrl)}" download>${ICONS.download} PDF</a>
+                  <a class="btn btn-sm" href="${escapeHtml(profile.resumeUrl)}" download>${ICONS.download} Download PDF</a>
                 </div>
+              </div>
+            </article>
+
+            <article class="card publication-card">
+              <div class="publication-main">
+                <div class="card-meta-row">
+                  <span class="chip chip-accent">${escapeHtml(publication.venue)}</span>
+                  <span class="chip">${escapeHtml(publication.role)}</span>
+                </div>
+                <h3 class="card-title">${escapeHtml(publication.title)}</h3>
+                <p class="doi-line">
+                  DOI:
+                  <a class="doi-link" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
+                    ${escapeHtml(publication.doi)}
+                  </a>
+                </p>
+              </div>
+              <div class="project-links">
+                <a class="btn btn-sm" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
+                  View IEEE DOI ${ICONS.arrowUpRight}
+                </a>
               </div>
             </article>
           </div>
@@ -566,53 +505,57 @@ function renderApp() {
       </section>
 
       <!-- Contact -->
-      <section id="contact" class="section section-alt reveal">
+      <section id="contact" class="section section-alt">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">05 · Connect</div>
+            <div class="eyebrow">05 · Contact</div>
             <h2 class="section-title">Get in Touch</h2>
             <p class="section-subtitle">${escapeHtml(contact.note)}</p>
           </div>
 
           <div class="contact-grid">
-            <article class="card">
-              <h3 class="project-title">Direct Channels</h3>
+            <article class="card contact-channels-card">
+              <h3 class="card-title">Direct Channels</h3>
               <div class="contact-list">
                 ${contact.links
-                  .map(
-                    (item) => `
+                  .map((item) => {
+                    const isEmail = item.id === 'email' || item.label === 'Email';
+                    const isExternal = Boolean(item.external);
+                    const actionHtml = isEmail
+                      ? `<button type="button" class="btn btn-sm" id="copy-email-btn">Copy</button>`
+                      : `<a class="btn btn-sm" href="${escapeHtml(item.href)}" ${
+                          isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''
+                        }>${item.id === 'phone' ? 'Call' : 'Open'} ${ICONS.arrowUpRight}</a>`;
+
+                    return `
                     <div class="contact-item">
                       <div class="contact-item-meta">
                         <div class="contact-item-label">${escapeHtml(item.label)}</div>
                         <a
                           class="contact-item-value"
                           href="${escapeHtml(item.href)}"
-                          ${item.external ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                          ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
                         >
                           ${escapeHtml(item.value)}
                         </a>
                       </div>
-                      ${
-                        item.label === 'Email'
-                          ? `<button type="button" class="btn btn-sm" id="copy-email-btn">Copy</button>`
-                          : `<a class="btn btn-sm" href="${escapeHtml(item.href)}" target="_blank" rel="noopener noreferrer">Open ${ICONS.arrowUpRight}</a>`
-                      }
-                    </div>`
-                  )
+                      ${actionHtml}
+                    </div>`;
+                  })
                   .join('')}
               </div>
             </article>
 
-            <article class="card">
-              <h3 class="project-title" style="margin-bottom: 0.85rem;">Send a Message</h3>
+            <article class="card contact-form-card">
+              <h3 class="card-title contact-form-heading">Send a Message</h3>
               <form id="contact-form">
                 <div class="form-field">
                   <label for="contact-name">Your Name</label>
-                  <input id="contact-name" name="name" type="text" required placeholder="Jane Doe" />
+                  <input id="contact-name" name="name" type="text" required placeholder="Jane Doe" autocomplete="name" />
                 </div>
                 <div class="form-field">
                   <label for="contact-email">Your Email</label>
-                  <input id="contact-email" name="email" type="email" required placeholder="jane@company.com" />
+                  <input id="contact-email" name="email" type="email" required placeholder="jane@company.com" autocomplete="email" />
                 </div>
                 <div class="form-field">
                   <label for="contact-message">Message</label>
@@ -629,8 +572,12 @@ function renderApp() {
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>© ${new Date().getFullYear()} ${escapeHtml(profile.name)} · Full Stack Engineer</span>
-        <span>${escapeHtml(profile.location)} · <a href="${escapeHtml(profile.resumeUrl)}" target="_blank" rel="noopener noreferrer">Resume PDF</a></span>
+        <span>© ${new Date().getFullYear()} ${escapeHtml(profile.name)} · ${escapeHtml(profile.role)}</span>
+        <span class="footer-meta">
+          <span>${escapeHtml(profile.location)} · ${escapeHtml(profile.availability)}</span>
+          <span aria-hidden="true">·</span>
+          <a href="${escapeHtml(profile.resumeUrl)}" target="_blank" rel="noopener noreferrer">Resume PDF</a>
+        </span>
       </div>
     </footer>
 
@@ -643,7 +590,7 @@ function renderApp() {
         </div>
       </div>
       <div class="dialog-body">
-        <img src="${escapeHtml(profile.resumePreview)}" alt="Vinay K R Resume Page 1" />
+        <img src="${escapeHtml(profile.resumePreview)}" alt="${escapeHtml(profile.name)} Resume Page 1" />
       </div>
     </dialog>
   `;
@@ -657,16 +604,19 @@ function bindEvents() {
     btn.addEventListener('click', () => applyTheme(btn.dataset.themeId));
   });
 
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (getPreferredTheme() === 'system') applyTheme('system');
-  });
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (getPreferredTheme() === 'system') applyTheme('system');
+    });
+  }
 
-  // Mobile nav toggle with smooth drawer
+  // Mobile nav toggle with out-of-flow drawer
   const menuToggle = document.getElementById('menu-toggle');
   const mobileNavWrap = document.getElementById('mobile-nav-wrap');
   const closeMobileNav = () => {
     if (!mobileNavWrap || !menuToggle) return;
     mobileNavWrap.classList.remove('is-open');
+    mobileNavWrap.setAttribute('aria-hidden', 'true');
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.innerHTML = ICONS.menu;
   };
@@ -674,26 +624,48 @@ function bindEvents() {
   if (menuToggle && mobileNavWrap) {
     menuToggle.addEventListener('click', () => {
       const open = mobileNavWrap.classList.toggle('is-open');
+      mobileNavWrap.setAttribute('aria-hidden', String(!open));
       menuToggle.setAttribute('aria-expanded', String(open));
       menuToggle.innerHTML = open ? ICONS.close : ICONS.menu;
     });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileNavWrap.classList.contains('is-open')) {
+        closeMobileNav();
+        menuToggle.focus({ preventScroll: true });
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        mobileNavWrap.classList.contains('is-open') &&
+        !e.target.closest('#site-header')
+      ) {
+        closeMobileNav();
+      }
+    });
   }
 
-  // Smooth scrolling & animated tab movement on all section links
+  // Pure native anchor scrolling (no wheel/touch interception or custom rAF loops)
   document.querySelectorAll('[data-smooth-target]').forEach((link) => {
     link.addEventListener('click', (e) => {
       const targetId = link.dataset.smoothTarget;
-      if (!targetId) return;
+      const target = targetId ? document.getElementById(targetId) : null;
+      if (!target) return;
       e.preventDefault();
       closeMobileNav();
-      smoothScrollToSection(targetId);
+      setActiveNav(targetId);
+      target.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      });
       if (history.replaceState) {
         history.replaceState(null, '', `#${targetId}`);
       }
     });
   });
 
-  // Project filter buttons with sliding indicator & card animation
+  // Project filter buttons with sliding indicator
   document.querySelectorAll('[data-project-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const selected = btn.dataset.projectFilter;
@@ -737,7 +709,7 @@ function bindEvents() {
     });
   }
 
-  // Honest mailto draft form
+  // Mailto draft composer
   const form = document.getElementById('contact-form');
   const status = document.getElementById('form-status');
   if (form && status) {
@@ -757,26 +729,46 @@ function bindEvents() {
     });
   }
 
-  // Fluid wheel inertia scroll + scroll progress bar + subtle hero glow parallax
-  setupFluidWheelScroll();
+  // Lightweight passive scroll UI + deterministic scroll-spy
   const headerEl = document.getElementById('site-header');
   const progressEl = document.getElementById('scroll-progress');
-  const heroBackdrop = document.querySelector('.hero-backdrop');
+  const sectionEls = Array.from(document.querySelectorAll('main section[id]'));
   let scrollTicking = false;
 
   const updateScrollUI = () => {
     scrollTicking = false;
     const scrollY = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+
     if (headerEl) {
       headerEl.classList.toggle('is-scrolled', scrollY > 12);
     }
+
     if (progressEl) {
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
       progressEl.style.transform = `scaleX(${ratio})`;
     }
-    if (heroBackdrop && scrollY < 700 && !prefersReducedMotion()) {
-      heroBackdrop.style.transform = `translate3d(0, ${scrollY * 0.16}px, 0)`;
+
+    if (sectionEls.length > 0) {
+      const headerHeight = headerEl ? headerEl.offsetHeight : 64;
+      let nextSectionId = sectionEls[0].id;
+
+      if (scrollY <= 24) {
+        nextSectionId = sectionEls[0].id;
+      } else if (docHeight > 0 && scrollY >= docHeight - 24) {
+        nextSectionId = sectionEls[sectionEls.length - 1].id;
+      } else {
+        const triggerLine = headerHeight + 96;
+        for (const sec of sectionEls) {
+          if (sec.getBoundingClientRect().top <= triggerLine) {
+            nextSectionId = sec.id;
+          }
+        }
+      }
+
+      if (nextSectionId !== activeSectionId) {
+        setActiveNav(nextSectionId);
+      }
     }
   };
 
@@ -792,38 +784,6 @@ function bindEvents() {
   );
   updateScrollUI();
 
-  // Scroll-spy + section reveal via IntersectionObserver
-  const sections = document.querySelectorAll('main section[id]');
-  if ('IntersectionObserver' in window) {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        if (isProgrammaticScroll) return;
-        for (const entry of entries) {
-          if (entry.isIntersecting && entry.target.id !== activeSectionId) {
-            setActiveNav(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-32% 0px -56% 0px' }
-    );
-    sections.forEach((sec) => spy.observe(sec));
-
-    const revealer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            revealer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.08 }
-    );
-    document.querySelectorAll('.reveal').forEach((el) => revealer.observe(el));
-  } else {
-    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
-  }
-
   // Keep sliding tab indicators aligned on resize & font load
   window.addEventListener('resize', () => {
     requestAnimationFrame(syncAllIndicators);
@@ -835,30 +795,5 @@ function bindEvents() {
   requestAnimationFrame(syncAllIndicators);
 }
 
-async function hydrateLeetCodeStats() {
-  const container = document.getElementById('leetcode-stats');
-  if (!container) return;
-
-  try {
-    const res = await fetch(portfolioData.leetcode.liveUrl, { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    const solved = data?.solved;
-    const nc250 = data?.neetcode?.['NEETCODE 250'];
-    if (!solved || typeof solved.All !== 'number') return;
-
-    const parts = [
-      `<span><strong>LeetCode:</strong> ${escapeHtml(solved.All)} solved (${escapeHtml(solved.Easy)}E / ${escapeHtml(solved.Medium)}M / ${escapeHtml(solved.Hard)}H)</span>`,
-    ];
-    if (nc250 && typeof nc250.solved === 'number') {
-      parts.push(`<span><strong>NeetCode 250:</strong> ${escapeHtml(nc250.solved)}/${escapeHtml(nc250.total)}</span>`);
-    }
-    container.innerHTML = parts.join('');
-  } catch {
-    // Keep snapshot fallback quietly
-  }
-}
-
 renderApp();
 bindEvents();
-hydrateLeetCodeStats();
