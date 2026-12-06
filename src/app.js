@@ -605,6 +605,18 @@ function bindEvents() {
         closeMobileNav();
       }
     });
+
+    if (window.matchMedia) {
+      const tabletUpQuery = window.matchMedia('(min-width: 768px)');
+      const handleViewportChange = (e) => {
+        if (e.matches) closeMobileNav();
+      };
+      if (typeof tabletUpQuery.addEventListener === 'function') {
+        tabletUpQuery.addEventListener('change', handleViewportChange);
+      } else if (typeof tabletUpQuery.addListener === 'function') {
+        tabletUpQuery.addListener(handleViewportChange);
+      }
+    }
   }
 
   // Pure native anchor scrolling (zero wheel/touch interception or custom rAF loops)

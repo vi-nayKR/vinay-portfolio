@@ -329,7 +329,7 @@ async function verifyAnchorNavigation(cdp, vp) {
   await sleep(100);
 
   const sectionIds = ['skills', 'experience', 'projects', 'education', 'contact'];
-  const isMobileNav = vp.width < 860;
+  const isMobileNav = vp.width < 768;
 
   for (const sectionId of sectionIds) {
     if (isMobileNav) {
@@ -545,6 +545,199 @@ async function verifyGeometryAndContainers(cdp, vp) {
   );
 }
 
+async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
+  await cdp.evalJs('window.scrollTo({ top: 0, behavior: "instant" })');
+  await sleep(80);
+
+  const layout = await cdp.evalJs(`(() => {
+    const isVisible = (el) => {
+      if (!el) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0.5 && r.height > 0.5;
+    };
+
+    const measureColumns = (container) => {
+      if (!container) return null;
+      const children = Array.from(container.children).filter((child) => {
+        const cs = getComputedStyle(child);
+        if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+        if (cs.position === 'absolute' || cs.position === 'fixed') return false;
+        const r = child.getBoundingClientRect();
+        return r.width > 0.5 && r.height > 0.5;
+      });
+      const leftBuckets = [];
+      for (const child of children) {
+        const left = Math.round(child.getBoundingClientRect().left);
+        if (!leftBuckets.some((b) => Math.abs(b - left) <= 2)) {
+          leftBuckets.push(left);
+        }
+      }
+      const cs = getComputedStyle(container);
+      const isGrid = cs.display === 'grid' || cs.display === 'inline-grid';
+      const rawGtc = (cs.gridTemplateColumns || '').trim();
+      const gridCols = !isGrid
+        ? null
+        : rawGtc === '' || rawGtc === 'none'
+          ? 1
+          : rawGtc.split(/\\s+/).length;
+      return {
+        visualCols: leftBuckets.length,
+        gridCols,
+        rawGridTemplateColumns: rawGtc,
+        display: cs.display,
+      };
+    };
+
+    const brand = document.querySelector('header .brand');
+    const navLinks = document.querySelector('header .nav-links');
+    const menuToggle = document.getElementById('menu-toggle');
+    const brandRect = brand ? brand.getBoundingClientRect() : null;
+    const navLinksRect = navLinks ? navLinks.getBoundingClientRect() : null;
+
+    const containers = Array.from(document.querySelectorAll('header > .container, main section .container')).map((el) => {
+      const rect = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const padLeft = parseFloat(cs.paddingLeft || '0') || 0;
+      const padRight = parseFloat(cs.paddingRight || '0') || 0;
+      const section = el.closest('section');
+      const label = el.closest('header')
+        ? 'header > .container'
+        : section && section.id
+          ? 'section#' + section.id + ' .container'
+          : 'section .container';
+      return {
+        label,
+        left: rect.left,
+        right: rect.right,
+        width: rect.width,
+        contentWidth: rect.width - padLeft - padRight,
+        maxWidth: cs.maxWidth,
+      };
+    });
+
+    return {
+      winWidth: window.innerWidth,
+      nav: {
+        menuToggleVisible: isVisible(menuToggle),
+        navLinksVisible: isVisible(navLinks),
+        brandRect: brandRect
+          ? { top: brandRect.top, bottom: brandRect.bottom, left: brandRect.left, right: brandRect.right }
+          : null,
+        navLinksRect: navLinksRect
+          ? { top: navLinksRect.top, bottom: navLinksRect.bottom, left: navLinksRect.left, right: navLinksRect.right }
+          : null,
+      },
+      containers,
+      columns: {
+        skills: measureColumns(document.querySelector('.skills-grid')),
+        expList: measureColumns(document.querySelector('.experience-list')),
+        expCards: Array.from(document.querySelectorAll('.exp-card')).map((card) => measureColumns(card)),
+        spotlight: measureColumns(document.querySelector('.spotlight-grid')),
+        contactGrid: measureColumns(document.querySelector('.contact-grid')),
+        contactList: measureColumns(document.querySelector('.contact-list')),
+      },
+    };
+  })()`);
+
+  // R2: Full-width laptop layout assertions
+  if (vp.tier === 'laptop') {
+    assert.equal(
+      layout.containers.length,
+      7,
+      `${vp.name}: expected header + 6 main section containers, got ${layout.containers.length}`
+    );
+    const minContentWidth = layout.winWidth * 0.88;
+    for (const c of layout.containers) {
+      assert(c.left <= 1, `${vp.name}: ${c.label} not flush left (left=${c.left})`);
+      assert(
+        c.right >= layout.winWidth - 1,
+        `${vp.name}: ${c.label} not flush right (right=${c.right}, innerWidth=${layout.winWidth})`
+      );
+      assert.equal(c.maxWidth, 'none', `${vp.name}: ${c.label} expected max-width: none, got ${c.maxWidth}`);
+      assert(
+        c.contentWidth >= minContentWidth,
+        `${vp.name}: ${c.label} contentWidth ${Math.round(c.contentWidth)} < 88% of viewport (${Math.round(minContentWidth)})`
+      );
+    }
+  }
+
+  // R1: Navigation mode assertions
+  let navMode;
+  if (vp.tier === 'mobile') {
+    assert(layout.nav.menuToggleVisible, `${vp.name}: #menu-toggle must be visible on mobile`);
+    assert(!layout.nav.navLinksVisible, `${vp.name}: .nav-links must be hidden on mobile`);
+    navMode = 'mobile-drawer';
+  } else if (vp.tier === 'tablet') {
+    assert(layout.nav.navLinksVisible, `${vp.name}: .nav-links must be visible on tablet`);
+    assert(!layout.nav.menuToggleVisible, `${vp.name}: #menu-toggle must be hidden on tablet`);
+    assert(layout.nav.brandRect && layout.nav.navLinksRect, `${vp.name}: missing .brand or .nav-links rect`);
+    assert(
+      layout.nav.navLinksRect.top > layout.nav.brandRect.bottom - 2,
+      `${vp.name}: expected 2-tier tablet header (.nav-links top=${layout.nav.navLinksRect.top} > .brand bottom=${layout.nav.brandRect.bottom} - 2)`
+    );
+    navMode = 'tablet-two-tier';
+  } else if (vp.tier === 'laptop') {
+    assert(layout.nav.navLinksVisible, `${vp.name}: .nav-links must be visible on laptop`);
+    assert(!layout.nav.menuToggleVisible, `${vp.name}: #menu-toggle must be hidden on laptop`);
+    assert(layout.nav.brandRect && layout.nav.navLinksRect, `${vp.name}: missing .brand or .nav-links rect`);
+    assert(
+      layout.nav.navLinksRect.top < layout.nav.brandRect.bottom - 2 &&
+        layout.nav.brandRect.top < layout.nav.navLinksRect.bottom - 2 &&
+        layout.nav.navLinksRect.left >= layout.nav.brandRect.right - 2,
+      `${vp.name}: expected inline laptop header (.nav-links on same row as .brand, navRect=${JSON.stringify(layout.nav.navLinksRect)}, brandRect=${JSON.stringify(layout.nav.brandRect)})`
+    );
+    navMode = 'laptop-inline';
+  } else {
+    throw new Error(`Unknown viewport tier: ${vp.tier}`);
+  }
+
+  // R1: Rendered column count assertions across tiers
+  const expectedByTier = {
+    mobile: { skills: 1, expList: 1, expCard: 1, spotlight: 1, contactGrid: 1, contactList: 1 },
+    tablet: { skills: 2, expList: 1, expCard: 2, spotlight: 2, contactGrid: 1, contactList: 2 },
+    laptop: { skills: 4, expList: 2, expCard: 1, spotlight: 4, contactGrid: 2, contactList: 1 },
+  };
+  const expected = expectedByTier[vp.tier];
+
+  const assertColumns = (measured, expectedCols, label) => {
+    assert(measured, `${vp.name}: missing ${label}`);
+    assert.equal(
+      measured.visualCols,
+      expectedCols,
+      `${vp.name}: ${label} expected ${expectedCols} rendered column(s), got ${measured.visualCols}`
+    );
+    if (measured.gridCols !== null) {
+      assert.equal(
+        measured.gridCols,
+        expectedCols,
+        `${vp.name}: ${label} expected ${expectedCols} gridTemplateColumns track(s), got ${measured.gridCols} ("${measured.rawGridTemplateColumns}")`
+      );
+    }
+  };
+
+  assertColumns(layout.columns.skills, expected.skills, '.skills-grid');
+  assertColumns(layout.columns.expList, expected.expList, '.experience-list');
+  assert.equal(layout.columns.expCards.length, 2, `${vp.name}: expected 2 .exp-card elements`);
+  layout.columns.expCards.forEach((cardCols, idx) => {
+    assertColumns(cardCols, expected.expCard, `.exp-card[${idx}]`);
+  });
+  assertColumns(layout.columns.spotlight, expected.spotlight, '.spotlight-grid');
+  assertColumns(layout.columns.contactGrid, expected.contactGrid, '.contact-grid');
+  assertColumns(layout.columns.contactList, expected.contactList, '.contact-list');
+
+  return JSON.stringify({
+    navMode,
+    skillsCols: layout.columns.skills.visualCols,
+    expListCols: layout.columns.expList.visualCols,
+    expCardCols: layout.columns.expCards.map((c) => c.visualCols),
+    spotlightCols: layout.columns.spotlight.visualCols,
+    contactGridCols: layout.columns.contactGrid.visualCols,
+    contactListCols: layout.columns.contactList.visualCols,
+  });
+}
+
 async function captureScreenshots(cdp, vp, screenshotDir) {
   if (!screenshotDir) return;
   fs.mkdirSync(screenshotDir, { recursive: true });
@@ -619,10 +812,13 @@ async function run() {
     await cdp.send('Network.enable');
 
     const viewports = [
-      { name: 'desktop-1440x900', width: 1440, height: 900, mobile: false, scrollAndCapture: true },
-      { name: 'tablet-768x1024', width: 768, height: 1024, mobile: false, scrollAndCapture: false },
-      { name: 'mobile-390x844', width: 390, height: 844, mobile: true, scrollAndCapture: true },
+      { name: 'laptop-1440x900', tier: 'laptop', width: 1440, height: 900, mobile: false, scrollAndCapture: true },
+      { name: 'laptop-1280x800', tier: 'laptop', width: 1280, height: 800, mobile: false, scrollAndCapture: true },
+      { name: 'tablet-768x1024', tier: 'tablet', width: 768, height: 1024, mobile: false, scrollAndCapture: true },
+      { name: 'mobile-390x844', tier: 'mobile', width: 390, height: 844, mobile: true, scrollAndCapture: true },
     ];
+
+    const tierSignatures = new Map();
 
     for (const vp of viewports) {
       await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -719,6 +915,16 @@ async function run() {
       }
 
       await verifyGeometryAndContainers(cdp, vp);
+      const tierSignature = await verifyResponsiveLayoutAndFullWidth(cdp, vp);
+      if (tierSignatures.has(vp.tier)) {
+        assert.equal(
+          tierSignature,
+          tierSignatures.get(vp.tier),
+          `${vp.name}: inconsistent ${vp.tier} layout signature`
+        );
+      } else {
+        tierSignatures.set(vp.tier, tierSignature);
+      }
 
       if (vp.scrollAndCapture) {
         await verifyNativeScrollAndEvents(cdp, vp);
@@ -731,11 +937,82 @@ async function run() {
       await assertNoErrorsOrLocal404s(cdp, baseUrl, vp.name);
 
       console.log(
-        `PASS [${vp.name}]: 0 overflow (${domReport.docWidth}/${domReport.winWidth}), 2 exp, 3 projects, 4 skills, 5 contacts, geometry${vp.scrollAndCapture ? ' + native scroll & anchors' : ''} ok`
+        `PASS [${vp.name}]: 0 overflow (${domReport.docWidth}/${domReport.winWidth}), 2 exp, 3 projects, 4 skills, 5 contacts, geometry + tier layout${vp.tier === 'laptop' ? ' + full-width' : ''}${vp.scrollAndCapture ? ' + native scroll & anchors' : ''} ok`
       );
     }
 
-    // Mobile menu toggle + no scroll jump check on 390x844
+    const mobileSig = tierSignatures.get('mobile');
+    const tabletSig = tierSignatures.get('tablet');
+    const laptopSig = tierSignatures.get('laptop');
+    assert(mobileSig && tabletSig && laptopSig, 'Missing layout signature for one or more viewport tiers');
+    assert.notEqual(mobileSig, tabletSig, 'Mobile and Tablet layouts must be structurally distinct');
+    assert.notEqual(tabletSig, laptopSig, 'Tablet and Laptop layouts must be structurally distinct');
+    assert.notEqual(mobileSig, laptopSig, 'Mobile and Laptop layouts must be structurally distinct');
+    console.log('PASS [tier-distinction]: Mobile, Tablet, and Laptop layout signatures are pairwise distinct');
+
+    // Mobile menu toggle + resize-to-tablet drawer cleanup + no scroll jump check on 390x844
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await sleep(150);
+
+    const openForResizeCheck = await cdp.evalJs(`(async () => {
+      window.scrollTo({ top: 280, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 80));
+      const beforeY = window.scrollY;
+      const toggle = document.getElementById('menu-toggle');
+      const wrap = document.getElementById('mobile-nav-wrap');
+      if (!toggle || !wrap) return { missing: true };
+
+      toggle.click();
+      return {
+        missing: false,
+        beforeY,
+        openedExpanded: toggle.getAttribute('aria-expanded'),
+        openedClass: wrap.classList.contains('is-open'),
+      };
+    })()`);
+
+    assert(!openForResizeCheck.missing, 'Mobile menu toggle elements missing');
+    assert.equal(openForResizeCheck.openedExpanded, 'true', 'Mobile menu toggle did not set aria-expanded="true"');
+    assert(openForResizeCheck.openedClass, 'Mobile menu wrapper missing .is-open');
+
+    // Resize from mobile (390x844) to tablet (768x1024) and verify drawer closes automatically
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 768,
+      height: 1024,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await sleep(150);
+
+    const resizedToTabletCheck = await cdp.evalJs(`(() => {
+      const toggle = document.getElementById('menu-toggle');
+      const wrap = document.getElementById('mobile-nav-wrap');
+      const cs = getComputedStyle(wrap);
+      return {
+        expanded: toggle.getAttribute('aria-expanded'),
+        hasIsOpen: wrap.classList.contains('is-open'),
+        ariaHidden: wrap.getAttribute('aria-hidden'),
+        display: cs.display,
+      };
+    })()`);
+
+    assert.equal(
+      resizedToTabletCheck.expanded,
+      'false',
+      'Mobile menu aria-expanded did not reset to "false" on resize to 768x1024'
+    );
+    assert(!resizedToTabletCheck.hasIsOpen, 'Mobile menu wrapper retained .is-open on resize to 768x1024');
+    assert.equal(resizedToTabletCheck.ariaHidden, 'true', 'Mobile menu aria-hidden did not reset to "true" on resize');
+    assert.equal(resizedToTabletCheck.display, 'none', 'Mobile menu drawer remained visible on resize to 768x1024');
+
+    // Restore 390x844 and verify drawer remains closed and still opens + closes via Escape cleanly
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390,
       height: 844,
@@ -746,12 +1023,10 @@ async function run() {
     await sleep(150);
 
     const mobileMenuCheck = await cdp.evalJs(`(async () => {
-      window.scrollTo({ top: 280, behavior: 'instant' });
-      await new Promise((r) => setTimeout(r, 80));
-      const beforeY = window.scrollY;
       const toggle = document.getElementById('menu-toggle');
       const wrap = document.getElementById('mobile-nav-wrap');
-      if (!toggle || !wrap) return { missing: true };
+      const remainedClosedExpanded = toggle.getAttribute('aria-expanded');
+      const remainedClosedClass = wrap.classList.contains('is-open');
 
       toggle.click();
       const openedExpanded = toggle.getAttribute('aria-expanded');
@@ -764,17 +1039,30 @@ async function run() {
       const afterY = window.scrollY;
 
       window.scrollTo({ top: 0, behavior: 'instant' });
-      return { missing: false, openedExpanded, openedClass, closedExpanded, closedClass, beforeY, afterY };
+      return {
+        remainedClosedExpanded,
+        remainedClosedClass,
+        openedExpanded,
+        openedClass,
+        closedExpanded,
+        closedClass,
+        afterY,
+      };
     })()`);
 
-    assert(!mobileMenuCheck.missing, 'Mobile menu toggle elements missing');
+    assert.equal(
+      mobileMenuCheck.remainedClosedExpanded,
+      'false',
+      'Mobile menu reopened unexpectedly when restoring 390x844'
+    );
+    assert(!mobileMenuCheck.remainedClosedClass, 'Mobile menu .is-open returned when restoring 390x844');
     assert.equal(mobileMenuCheck.openedExpanded, 'true', 'Mobile menu toggle did not set aria-expanded="true"');
     assert(mobileMenuCheck.openedClass, 'Mobile menu wrapper missing .is-open');
     assert.equal(mobileMenuCheck.closedExpanded, 'false', 'Mobile menu did not close on Escape');
     assert(!mobileMenuCheck.closedClass, 'Mobile menu wrapper retained .is-open after Escape');
     assert(
-      Math.abs(mobileMenuCheck.afterY - mobileMenuCheck.beforeY) <= 2,
-      `Mobile menu toggle shifted scrollY (${mobileMenuCheck.beforeY} -> ${mobileMenuCheck.afterY})`
+      Math.abs(mobileMenuCheck.afterY - openForResizeCheck.beforeY) <= 2,
+      `Mobile menu toggle shifted scrollY (${openForResizeCheck.beforeY} -> ${mobileMenuCheck.afterY})`
     );
 
     // Desktop interactive controls check (theme switcher, project filters, resume dialog, copy email, contact form)
