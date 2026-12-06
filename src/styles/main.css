@@ -1,51 +1,53 @@
 /* ═══════════════════════════════════════════════════════════════
-   Editorial Typography & Quiet Monochrome Palette (Light / Dark)
+   Anthropic-Inspired Warm Parchment / Charcoal Editorial Theme
    ═══════════════════════════════════════════════════════════════ */
 :root,
 .theme-light {
-  --bg: #faf9f6;
-  --surface: #ffffff;
-  --surface-subtle: #f2f0ea;
+  --bg: #FAF9F5;
+  --surface: #FFFFFF;
+  --surface-subtle: #F0EFE9;
   --text: #141413;
-  --text-muted: #52514c;
-  --text-subtle: #696760;
-  --accent: #1e40af;
-  --border: #e4e1d9;
-  --border-strong: #c8c4b9;
-  --nav-bg: rgba(250, 249, 246, 0.92);
+  --text-muted: #55544E;
+  --text-subtle: #6E6D66;
+  --accent: #B54D2B;
+  --accent-clay: #D97757;
+  --border: #E6E4DC;
+  --border-strong: #CCC8BC;
+  --nav-bg: rgba(250, 249, 245, 0.92);
   --btn-primary-bg: #141413;
-  --btn-primary-fg: #faf9f6;
-  --btn-primary-hover: #2c2b28;
-  --portrait-bg: #f2f0ea;
+  --btn-primary-fg: #FAF9F5;
+  --btn-primary-hover: #2C2B28;
+  --portrait-bg: #F0EFE9;
   --dialog-shadow: 0 24px 64px -20px rgba(20, 20, 19, 0.22);
 }
 
 .theme-dark {
-  --bg: #111110;
-  --surface: #181816;
-  --surface-subtle: #1f1e1c;
-  --text: #f3f2ee;
-  --text-muted: #a6a39b;
-  --text-subtle: #8b8880;
-  --accent: #93c5fd;
-  --border: #272623;
-  --border-strong: #3e3c37;
-  --nav-bg: rgba(17, 17, 16, 0.92);
-  --btn-primary-bg: #f3f2ee;
-  --btn-primary-fg: #111110;
-  --btn-primary-hover: #dcdad3;
-  --portrait-bg: #181816;
+  --bg: #141413;
+  --surface: #1D1C1A;
+  --surface-subtle: #262522;
+  --text: #FAF9F5;
+  --text-muted: #B8B5AC;
+  --text-subtle: #96938A;
+  --accent: #E2876A;
+  --accent-clay: #D97757;
+  --border: #2C2B27;
+  --border-strong: #42403A;
+  --nav-bg: rgba(20, 20, 19, 0.92);
+  --btn-primary-bg: #FAF9F5;
+  --btn-primary-fg: #141413;
+  --btn-primary-hover: #E6E4DC;
+  --portrait-bg: #1D1C1A;
   --dialog-shadow: 0 28px 72px -16px rgba(0, 0, 0, 0.72);
 }
 
 :root {
-  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --nav-height: 60px;
   --container-max: 980px;
-  --radius-sm: 5px;
-  --radius-md: 8px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -194,8 +196,8 @@ textarea {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.5px;
-  background: var(--text);
+  height: 2px;
+  background: var(--accent-clay);
 }
 
 .nav-actions {
@@ -836,8 +838,8 @@ textarea {
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 1.5px;
-  background: var(--text);
+  height: 2px;
+  background: var(--accent-clay);
 }
 
 .projects-grid {

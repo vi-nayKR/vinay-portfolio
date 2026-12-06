@@ -78,7 +78,7 @@ function applyTheme(themeId) {
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', resolved === 'dark' ? '#111110' : '#faf9f6');
+    themeMeta.setAttribute('content', resolved === 'dark' ? '#141413' : '#FAF9F5');
   }
 
   try {
@@ -163,7 +163,6 @@ function renderApp() {
     { label: profile.email, href: profile.emailHref, icon: ICONS.mail, external: false },
     { label: profile.linkedinLabel, href: profile.linkedinUrl, icon: ICONS.arrowUpRight, external: true },
     { label: profile.githubLabel, href: profile.githubUrl, icon: ICONS.arrowUpRight, external: true },
-    { label: profile.portfolioLabel, href: profile.portfolioUrl, icon: ICONS.globe, external: true },
   ];
 
   const app = document.getElementById('app');
