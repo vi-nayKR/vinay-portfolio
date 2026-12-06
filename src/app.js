@@ -3,7 +3,7 @@ import { portfolioData } from './data/portfolio.js';
 const THEMES = [
   { id: 'light', label: 'Light', icon: 'sun' },
   { id: 'dark', label: 'Dark', icon: 'moon' },
-  { id: 'system', label: 'System', icon: 'monitor' },
+  { id: 'system', label: 'Auto', icon: 'monitor' },
 ];
 
 const NAV_ITEMS = [
@@ -69,28 +69,6 @@ function resolveTheme(themeId) {
   return themeId;
 }
 
-function moveSlidingIndicator(containerSelector, activeSelector, indicatorSelector) {
-  const container = document.querySelector(containerSelector);
-  const indicator = document.querySelector(indicatorSelector);
-  const activeEl = container?.querySelector(activeSelector);
-  if (!container || !indicator || !activeEl) return;
-
-  const containerRect = container.getBoundingClientRect();
-  const activeRect = activeEl.getBoundingClientRect();
-  if (containerRect.width === 0 || activeRect.width === 0) return;
-
-  const offsetLeft = activeRect.left - containerRect.left;
-  indicator.style.width = `${activeRect.width}px`;
-  indicator.style.transform = `translateX(${offsetLeft}px)`;
-  indicator.classList.add('is-ready');
-}
-
-function syncAllIndicators() {
-  moveSlidingIndicator('.nav-links', '[aria-current="true"]', '.nav-indicator');
-  moveSlidingIndicator('.theme-switcher', '[aria-pressed="true"]', '.theme-indicator');
-  moveSlidingIndicator('.filter-bar', '[aria-pressed="true"]', '.filter-indicator');
-}
-
 function applyTheme(themeId) {
   const resolved = resolveTheme(themeId);
   const root = document.documentElement;
@@ -100,7 +78,7 @@ function applyTheme(themeId) {
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', resolved === 'dark' ? '#070b14' : '#f8fafc');
+    themeMeta.setAttribute('content', resolved === 'dark' ? '#111110' : '#faf9f6');
   }
 
   try {
@@ -111,10 +89,6 @@ function applyTheme(themeId) {
 
   document.querySelectorAll('[data-theme-id]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.themeId === themeId));
-  });
-
-  requestAnimationFrame(() => {
-    moveSlidingIndicator('.theme-switcher', '[aria-pressed="true"]', '.theme-indicator');
   });
 }
 
@@ -127,7 +101,6 @@ function setActiveNav(sectionId) {
   document.querySelectorAll('[data-mobile-link]').forEach((link) => {
     link.setAttribute('aria-current', String(link.dataset.mobileLink === sectionId));
   });
-  moveSlidingIndicator('.nav-links', '[aria-current="true"]', '.nav-indicator');
 }
 
 function renderProjectsGrid(filterId) {
@@ -146,35 +119,33 @@ function renderProjectsGrid(filterId) {
       const hasRepo = Boolean(project.repoUrl);
 
       return `
-      <article class="card project-card${isFeatured ? ' project-card--featured' : ''}" data-project-card data-project-id="${escapeHtml(project.id)}">
-        <div class="project-card-main">
+      <article class="project-entry${isFeatured ? ' project-entry--featured' : ''}" data-project-card data-project-id="${escapeHtml(project.id)}">
+        <div class="project-body">
           <div class="project-head">
-            <div class="project-meta-row">
-              <span class="chip chip-accent">${escapeHtml(project.badge)}</span>
-              ${project.period ? `<span class="project-period">${escapeHtml(project.period)}</span>` : ''}
+            <div class="project-meta">
+              <span>${escapeHtml(project.subtitle || project.badge)}</span>
+              ${project.period ? `<span>${escapeHtml(project.period)}</span>` : ''}
             </div>
             <h3 class="project-title">${escapeHtml(project.title)}</h3>
-            ${project.subtitle ? `<p class="project-subtitle">${escapeHtml(project.subtitle)}</p>` : ''}
           </div>
           ${
             bullets.length > 0
-              ? `<ul class="project-bullets${isFeatured ? ' project-bullets--grid' : ''}">
+              ? `<ul class="entry-bullets${isFeatured ? ' entry-bullets--columns' : ''}">
                   ${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
                 </ul>`
               : ''
           }
         </div>
-        <div class="project-card-foot">
-          <div class="chips" aria-label="${escapeHtml(project.title)} tech stack">
-            ${project.stack.map((tech) => `<span class="chip">${escapeHtml(tech)}</span>`).join('')}
-          </div>
+        <div class="project-foot">
+          <p class="stack-line" aria-label="${escapeHtml(project.title)} tech stack">
+            <span class="stack-label">Stack:</span>
+            ${project.stack.map((tech) => `<span class="stack-item">${escapeHtml(tech)}</span>`).join('<span class="stack-sep" aria-hidden="true"> · </span>')}
+          </p>
           ${
             hasRepo
-              ? `<div class="project-links">
-                  <a class="btn btn-sm" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
-                    ${escapeHtml(project.repoLabel || 'GitHub')} ${ICONS.arrowUpRight}
-                  </a>
-                </div>`
+              ? `<a class="inline-link" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
+                  ${escapeHtml(project.repoLabel || 'GitHub')} ${ICONS.arrowUpRight}
+                </a>`
               : ''
           }
         </div>
@@ -200,12 +171,10 @@ function renderApp() {
     <header class="site-header" id="site-header">
       <div class="container nav-inner">
         <a href="#about" class="brand" data-smooth-target="about" aria-label="${escapeHtml(profile.name)} — Home">
-          <span class="brand-monogram" aria-hidden="true">VKR</span>
-          <span class="brand-name">${escapeHtml(profile.name)}</span>
+          ${escapeHtml(profile.name)}
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
-          <span class="nav-indicator" aria-hidden="true"></span>
           ${NAV_ITEMS.map(
             (item, idx) =>
               `<a class="nav-link" href="#${item.id}" data-nav-link="${item.id}" data-smooth-target="${item.id}" ${idx === 0 ? 'aria-current="true"' : ''}>${escapeHtml(item.label)}</a>`
@@ -214,7 +183,6 @@ function renderApp() {
 
         <div class="nav-actions">
           <div class="theme-switcher" role="group" aria-label="Theme switcher">
-            <span class="theme-indicator" aria-hidden="true"></span>
             ${THEMES.map(
               (t) => `
               <button
@@ -253,30 +221,28 @@ function renderApp() {
           ).join('')}
         </nav>
       </div>
-
-      <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     </header>
 
     <main>
-      <!-- Hero / Identity -->
       <section id="about" class="hero">
-        <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="container">
           <div class="hero-grid">
             <div class="hero-copy">
-              <div class="status-pill">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span>${escapeHtml(profile.availability)} · ${escapeHtml(profile.location)}</span>
-              </div>
+              <p class="hero-kicker">
+                <span>${escapeHtml(profile.role)}</span>
+                <span class="kicker-sep" aria-hidden="true">·</span>
+                <span>${escapeHtml(profile.location)}</span>
+                <span class="kicker-sep" aria-hidden="true">·</span>
+                <span>${escapeHtml(profile.availability)}</span>
+              </p>
 
               <h1 class="hero-title">${escapeHtml(profile.name)}</h1>
-              <p class="hero-role">${escapeHtml(profile.role)}</p>
               <p class="hero-summary">${escapeHtml(profile.summary)}</p>
 
               <div class="hero-actions">
-                <a class="btn btn-primary" href="#projects" data-smooth-target="projects">View Projects</a>
-                <button type="button" class="btn" id="open-resume-btn">${ICONS.fileText} Preview Resume</button>
+                <button type="button" class="btn btn-primary" id="open-resume-btn">${ICONS.fileText} Preview Resume</button>
                 <a class="btn" href="${escapeHtml(profile.resumeUrl)}" download>${ICONS.download} Download PDF</a>
+                <a class="btn" href="#projects" data-smooth-target="projects">Selected Work</a>
                 <a class="btn" href="${escapeHtml(profile.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub ${ICONS.arrowUpRight}</a>
               </div>
 
@@ -295,83 +261,56 @@ function renderApp() {
                   )
                   .join('')}
               </div>
-
-              <div class="hero-stack" aria-label="Core stack">
-                ${profile.stackHighlight.map((item) => `<span class="chip chip-accent">${escapeHtml(item)}</span>`).join('')}
-              </div>
             </div>
 
             <div class="hero-portrait-col">
-              <div class="portrait-card">
-                <div class="hud-avatar-wrap">
-                  <div class="hud-avatar-glow" aria-hidden="true"></div>
-                  <div class="hud-frame">
-                    <span class="hud-corner hud-tl" aria-hidden="true"></span>
-                    <span class="hud-corner hud-tr" aria-hidden="true"></span>
-                    <span class="hud-corner hud-bl" aria-hidden="true"></span>
-                    <span class="hud-corner hud-br" aria-hidden="true"></span>
-                    <div class="hud-photo">
-                      <img
-                        id="hero-avatar-dark"
-                        class="hud-photo-img hud-photo-dark"
-                        src="${escapeHtml(profile.avatarDark)}"
-                        onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
-                        alt="${escapeHtml(profile.name)} portrait"
-                        width="240"
-                        height="240"
-                      />
-                      <img
-                        id="hero-avatar-light"
-                        class="hud-photo-img hud-photo-light"
-                        src="${escapeHtml(profile.avatarLight)}"
-                        onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
-                        alt="${escapeHtml(profile.name)} portrait"
-                        width="240"
-                        height="240"
-                      />
-                    </div>
-                  </div>
+              <figure class="portrait-frame">
+                <div class="portrait-media">
+                  <img
+                    id="hero-avatar-dark"
+                    class="portrait-img portrait-img-dark"
+                    src="${escapeHtml(profile.avatarDark)}"
+                    onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
+                    alt="${escapeHtml(profile.name)} portrait"
+                    width="240"
+                    height="240"
+                  />
+                  <img
+                    id="hero-avatar-light"
+                    class="portrait-img portrait-img-light"
+                    src="${escapeHtml(profile.avatarLight)}"
+                    onerror="this.onerror=null;this.src='${escapeHtml(profile.avatarFallback)}'"
+                    alt="${escapeHtml(profile.name)} portrait"
+                    width="240"
+                    height="240"
+                  />
                 </div>
-                <div class="portrait-meta">
-                  <div class="portrait-meta-row">
-                    <span class="portrait-meta-label">Experience</span>
-                    <span class="portrait-meta-value">3+ Years</span>
-                  </div>
-                  <div class="portrait-meta-row">
-                    <span class="portrait-meta-label">Primary Stack</span>
-                    <span class="portrait-meta-value">Go · Node.js · .NET · React · Angular</span>
-                  </div>
-                  <div class="portrait-meta-row">
-                    <span class="portrait-meta-label">Availability</span>
-                    <span class="portrait-meta-value portrait-meta-status">${escapeHtml(profile.availability)}</span>
-                  </div>
-                </div>
-              </div>
+                <figcaption class="portrait-caption">
+                  <span>3+ yrs engineering</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Go · Node · .NET · React · Angular</span>
+                </figcaption>
+              </figure>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Technical Skills -->
-      <section id="skills" class="section section-alt">
+      <section id="skills" class="section">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">01 · Technical Skills</div>
             <h2 class="section-title">Technical Skills</h2>
-            <p class="section-subtitle">Production technologies across backend concurrency, enterprise frontends, relational &amp; cache engines, and cloud-native observability.</p>
+            <p class="section-subtitle">Core languages, frameworks, data stores, and infrastructure used in production.</p>
           </div>
-          <div class="grid-2 skills-grid">
+          <div class="skills-grid">
             ${skills
               .map(
                 (group) => `
-                <article class="card skill-card" data-skill-group="${escapeHtml(group.id)}">
-                  <div class="skill-card-head">
-                    <h3 class="card-title">${escapeHtml(group.title)}</h3>
-                    <span class="skill-index">${escapeHtml(group.index)}</span>
-                  </div>
-                  <div class="chips">
-                    ${group.items.map((skill) => `<span class="chip">${escapeHtml(skill)}</span>`).join('')}
-                  </div>
+                <article class="skill-group" data-skill-group="${escapeHtml(group.id)}">
+                  <h3 class="skill-group-title">${escapeHtml(group.title)}</h3>
+                  <ul class="skill-list">
+                    ${group.items.map((skill) => `<li>${escapeHtml(skill)}</li>`).join('')}
+                  </ul>
                 </article>`
               )
               .join('')}
@@ -379,22 +318,24 @@ function renderApp() {
         </div>
       </section>
 
-      <!-- Professional Experience -->
       <section id="experience" class="section">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">02 · Experience</div>
-            <h2 class="section-title">Professional Experience</h2>
-            <p class="section-subtitle">3+ years delivering distributed MPC custody pipelines, real-time casino telemetry platforms, and modern React &amp; Angular frontends.</p>
+            <h2 class="section-title">Experience</h2>
+            <p class="section-subtitle">3+ years building distributed MPC custody systems, real-time casino telemetry platforms, and modern React &amp; Angular frontends.</p>
           </div>
-          <div class="timeline">
+          <div class="experience-list">
             ${experience
               .map((exp) => {
                 const promotionNote = exp.promotionNote ? String(exp.promotionNote).trim() : '';
                 return `
-                <article class="card timeline-item" data-experience-card>
-                  <div class="exp-header">
-                    <div class="exp-heading">
+                <article class="exp-entry" data-experience-card>
+                  <div class="exp-aside">
+                    <div class="exp-period">${escapeHtml(exp.period)}</div>
+                    <div class="exp-location">${escapeHtml(exp.location)}</div>
+                  </div>
+                  <div class="exp-main">
+                    <div class="exp-header">
                       <h3 class="exp-role-title">${escapeHtml(exp.role)}</h3>
                       <div class="exp-org-line">
                         <span class="exp-company">${escapeHtml(exp.company)}</span>
@@ -402,16 +343,13 @@ function renderApp() {
                       </div>
                       ${promotionNote ? `<p class="exp-promotion">${escapeHtml(promotionNote)}</p>` : ''}
                     </div>
-                    <div class="exp-meta-right">
-                      <span class="exp-period">${escapeHtml(exp.period)}</span>
-                      <span class="exp-location">${escapeHtml(exp.location)}</span>
-                    </div>
-                  </div>
-                  <ul class="exp-bullets">
-                    ${exp.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
-                  </ul>
-                  <div class="chips" aria-label="${escapeHtml(exp.company)} technologies">
-                    ${exp.tags.map((t) => `<span class="chip chip-accent">${escapeHtml(t)}</span>`).join('')}
+                    <ul class="entry-bullets">
+                      ${exp.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+                    </ul>
+                    <p class="stack-line" aria-label="${escapeHtml(exp.company)} technologies">
+                      <span class="stack-label">Stack:</span>
+                      ${exp.tags.map((t) => `<span class="stack-item">${escapeHtml(t)}</span>`).join('<span class="stack-sep" aria-hidden="true"> · </span>')}
+                    </p>
                   </div>
                 </article>`;
               })
@@ -420,18 +358,15 @@ function renderApp() {
         </div>
       </section>
 
-      <!-- Projects -->
-      <section id="projects" class="section section-alt">
+      <section id="projects" class="section">
         <div class="container">
-          <div class="section-header">
-            <div class="eyebrow">03 · Projects</div>
-            <h2 class="section-title">Featured Projects</h2>
-            <p class="section-subtitle">Independent multi-domain SaaS architecture, distributed Go financial microservices, and automated Kubernetes resilience tooling.</p>
-          </div>
+          <div class="section-head-row">
+            <div class="section-header">
+              <h2 class="section-title">Projects</h2>
+              <p class="section-subtitle">Independent multi-domain SaaS architecture, Go financial microservices, and Kubernetes reliability tooling.</p>
+            </div>
 
-          <div class="filter-bar-wrap">
             <div class="filter-bar" role="group" aria-label="Filter projects by category">
-              <span class="filter-indicator" aria-hidden="true"></span>
               ${PROJECT_FILTERS.map(
                 (f, idx) => `
                 <button
@@ -447,46 +382,44 @@ function renderApp() {
             </div>
           </div>
 
-          <div id="projects-grid" class="grid-2 projects-grid"></div>
+          <div id="projects-grid" class="projects-grid"></div>
         </div>
       </section>
 
-      <!-- Education & Publication -->
       <section id="education" class="section">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">04 · Academic &amp; Research</div>
             <h2 class="section-title">Education &amp; Publication</h2>
           </div>
 
           <div class="research-grid">
-            <article class="card education-card">
-              <div class="education-main">
-                <div class="card-meta-row">
-                  <span class="chip chip-accent">${escapeHtml(education.period)}</span>
-                  <span class="chip">CGPA: ${escapeHtml(education.cgpa)}</span>
+            <article class="editorial-panel">
+              <div class="panel-body">
+                <div class="panel-meta">
+                  <span>${escapeHtml(education.period)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>CGPA: ${escapeHtml(education.cgpa)}</span>
                 </div>
-                <h3 class="card-title">${escapeHtml(education.degree)}</h3>
-                <p class="card-subtitle">${escapeHtml(education.school)}</p>
+                <h3 class="panel-title">${escapeHtml(education.degree)}</h3>
+                <p class="panel-subtitle">${escapeHtml(education.school)}</p>
               </div>
-              <div class="education-resume-box">
-                <p class="education-resume-copy">
-                  Need the 1-page printable overview? Preview or download the ATS-friendly PDF resume directly.
-                </p>
-                <div class="project-links">
+              <div class="panel-foot">
+                <p class="panel-note">1-page ATS-friendly PDF resume available for immediate review.</p>
+                <div class="panel-actions">
                   <button type="button" class="btn btn-sm btn-primary" id="open-resume-btn-2">${ICONS.fileText} Preview Resume</button>
                   <a class="btn btn-sm" href="${escapeHtml(profile.resumeUrl)}" download>${ICONS.download} Download PDF</a>
                 </div>
               </div>
             </article>
 
-            <article class="card publication-card">
-              <div class="publication-main">
-                <div class="card-meta-row">
-                  <span class="chip chip-accent">${escapeHtml(publication.venue)}</span>
-                  <span class="chip">${escapeHtml(publication.role)}</span>
+            <article class="editorial-panel">
+              <div class="panel-body">
+                <div class="panel-meta">
+                  <span>${escapeHtml(publication.venue)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>${escapeHtml(publication.role)}</span>
                 </div>
-                <h3 class="card-title">${escapeHtml(publication.title)}</h3>
+                <h3 class="panel-title">${escapeHtml(publication.title)}</h3>
                 <p class="doi-line">
                   DOI:
                   <a class="doi-link" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
@@ -494,9 +427,9 @@ function renderApp() {
                   </a>
                 </p>
               </div>
-              <div class="project-links">
-                <a class="btn btn-sm" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
-                  View IEEE DOI ${ICONS.arrowUpRight}
+              <div class="panel-foot">
+                <a class="inline-link" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
+                  Read on IEEE Xplore ${ICONS.arrowUpRight}
                 </a>
               </div>
             </article>
@@ -504,18 +437,16 @@ function renderApp() {
         </div>
       </section>
 
-      <!-- Contact -->
-      <section id="contact" class="section section-alt">
+      <section id="contact" class="section">
         <div class="container">
           <div class="section-header">
-            <div class="eyebrow">05 · Contact</div>
-            <h2 class="section-title">Get in Touch</h2>
+            <h2 class="section-title">Contact</h2>
             <p class="section-subtitle">${escapeHtml(contact.note)}</p>
           </div>
 
           <div class="contact-grid">
-            <article class="card contact-channels-card">
-              <h3 class="card-title">Direct Channels</h3>
+            <div class="contact-channels">
+              <h3 class="subsection-title">Direct Channels</h3>
               <div class="contact-list">
                 ${contact.links
                   .map((item) => {
@@ -544,10 +475,10 @@ function renderApp() {
                   })
                   .join('')}
               </div>
-            </article>
+            </div>
 
-            <article class="card contact-form-card">
-              <h3 class="card-title contact-form-heading">Send a Message</h3>
+            <div class="contact-form-panel">
+              <h3 class="subsection-title">Send a Note</h3>
               <form id="contact-form">
                 <div class="form-field">
                   <label for="contact-name">Your Name</label>
@@ -564,7 +495,7 @@ function renderApp() {
                 <button type="submit" class="btn btn-primary">${ICONS.send} Prepare Email Draft</button>
                 <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
               </form>
-            </article>
+            </div>
           </div>
         </div>
       </section>
@@ -637,16 +568,13 @@ function bindEvents() {
     });
 
     document.addEventListener('click', (e) => {
-      if (
-        mobileNavWrap.classList.contains('is-open') &&
-        !e.target.closest('#site-header')
-      ) {
+      if (mobileNavWrap.classList.contains('is-open') && !e.target.closest('#site-header')) {
         closeMobileNav();
       }
     });
   }
 
-  // Pure native anchor scrolling (no wheel/touch interception or custom rAF loops)
+  // Pure native anchor scrolling (zero wheel/touch interception or custom rAF loops)
   document.querySelectorAll('[data-smooth-target]').forEach((link) => {
     link.addEventListener('click', (e) => {
       const targetId = link.dataset.smoothTarget;
@@ -665,14 +593,13 @@ function bindEvents() {
     });
   });
 
-  // Project filter buttons with sliding indicator
+  // Project filter buttons
   document.querySelectorAll('[data-project-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const selected = btn.dataset.projectFilter;
       document.querySelectorAll('[data-project-filter]').forEach((b) => {
         b.setAttribute('aria-pressed', String(b === btn));
       });
-      moveSlidingIndicator('.filter-bar', '[aria-pressed="true"]', '.filter-indicator');
       renderProjectsGrid(selected);
     });
   });
@@ -729,28 +656,18 @@ function bindEvents() {
     });
   }
 
-  // Lightweight passive scroll UI + deterministic scroll-spy
-  const headerEl = document.getElementById('site-header');
-  const progressEl = document.getElementById('scroll-progress');
+  // Lightweight passive scroll-spy (reads layout only, never intercepts scrolling)
   const sectionEls = Array.from(document.querySelectorAll('main section[id]'));
+  const headerEl = document.getElementById('site-header');
   let scrollTicking = false;
 
-  const updateScrollUI = () => {
+  const updateScrollSpy = () => {
     scrollTicking = false;
     const scrollY = window.scrollY;
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
 
-    if (headerEl) {
-      headerEl.classList.toggle('is-scrolled', scrollY > 12);
-    }
-
-    if (progressEl) {
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollY / docHeight)) : 0;
-      progressEl.style.transform = `scaleX(${ratio})`;
-    }
-
     if (sectionEls.length > 0) {
-      const headerHeight = headerEl ? headerEl.offsetHeight : 64;
+      const headerHeight = headerEl ? headerEl.offsetHeight : 60;
       let nextSectionId = sectionEls[0].id;
 
       if (scrollY <= 24) {
@@ -777,22 +694,12 @@ function bindEvents() {
     () => {
       if (!scrollTicking) {
         scrollTicking = true;
-        requestAnimationFrame(updateScrollUI);
+        requestAnimationFrame(updateScrollSpy);
       }
     },
     { passive: true }
   );
-  updateScrollUI();
-
-  // Keep sliding tab indicators aligned on resize & font load
-  window.addEventListener('resize', () => {
-    requestAnimationFrame(syncAllIndicators);
-  });
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => requestAnimationFrame(syncAllIndicators));
-  }
-  requestAnimationFrame(syncAllIndicators);
+  updateScrollSpy();
 }
 
 renderApp();

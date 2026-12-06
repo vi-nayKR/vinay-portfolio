@@ -388,16 +388,7 @@ async function verifyGeometryAndContainers(cdp, vp) {
   await sleep(100);
 
   const report = await cdp.evalJs(`(() => {
-    const excludedClasses = [
-      'nav-indicator',
-      'theme-indicator',
-      'filter-indicator',
-      'hud-avatar-glow',
-      'hud-corner',
-      'hero-backdrop',
-      'scroll-progress',
-      'mobile-nav-wrap',
-    ];
+    const excludedClasses = ['mobile-nav-wrap'];
     const hasExcludedClass = (el) => excludedClasses.some((cls) => el.classList && el.classList.contains(cls));
     const isVisible = (el) => {
       if (!el || hasExcludedClass(el)) return false;
@@ -446,7 +437,7 @@ async function verifyGeometryAndContainers(cdp, vp) {
     // 2. Clip check (el.scrollWidth <= el.clientWidth) on text/interactive/cards
     const clipViolations = [];
     const clipCandidates = document.querySelectorAll(
-      'header a, header button, main a, main button, main h1, main h2, main h3, main .chip, main article, footer a, footer span, .contact-item-value'
+      'header a, header button, main a, main button, main h1, main h2, main h3, main .skill-list li, main article, footer a, footer span, .contact-item-value'
     );
     for (const el of clipCandidates) {
       if (!isVisible(el)) continue;
@@ -481,15 +472,17 @@ async function verifyGeometryAndContainers(cdp, vp) {
       '.nav-actions',
       '.hero-grid',
       '.hero-actions',
-      '.hero-identity',
       '.identity-strip',
-      '.chips',
-      '.grid-2',
-      '.timeline',
-      '.exp-top',
+      '.skills-grid',
+      '.skill-list',
+      '.experience-list',
+      '.exp-entry',
+      '.section-head-row',
       '.filter-bar',
-      '.project-links',
+      '.projects-grid',
+      '.project-foot',
       '.research-grid',
+      '.panel-actions',
       '.contact-grid',
       '.contact-list',
       '.footer-inner',
@@ -666,6 +659,7 @@ async function run() {
           title: document.title,
           docWidth: document.documentElement.scrollWidth,
           winWidth: window.innerWidth,
+          hasVkrBadge: Boolean(document.querySelector('.brand-monogram')) || (document.querySelector('header .brand')?.textContent || '').includes('VKR'),
           expCards: document.querySelectorAll('[data-experience-card]').length,
           projectCards: document.querySelectorAll('[data-project-card]').length,
           skillGroups,
@@ -677,6 +671,7 @@ async function run() {
       })()`);
 
       assert.equal(domReport.title, 'Vinay K R | Full Stack Engineer');
+      assert.equal(domReport.hasVkrBadge, false, `${vp.name}: header brand must not contain VKR monogram badge`);
       assert.equal(domReport.expCards, 2, `${vp.name}: expected 2 experience cards`);
       assert.equal(domReport.projectCards, 3, `${vp.name}: expected 3 project cards`);
       assert.equal(domReport.skillGroups, 4, `${vp.name}: expected 4 skill groups`);
