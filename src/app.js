@@ -34,7 +34,6 @@ const ICONS = {
   send: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
   phone: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
   mail: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
-  globe: `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
 };
 
 let activeSectionId = 'about';
@@ -117,33 +116,52 @@ function renderProjectsGrid(filterId) {
       const isFeatured = filterId === 'all' && project.id === 'medha';
       const bullets = Array.isArray(project.bullets) ? project.bullets : [];
       const hasRepo = Boolean(project.repoUrl);
+      const toneClass = isFeatured
+        ? 'project-entry--spotlight'
+        : project.id === 'payments'
+          ? 'project-entry--sky'
+          : project.id === 'k8s-resilience'
+            ? 'project-entry--sage'
+            : 'project-entry--oat';
 
       return `
-      <article class="project-entry${isFeatured ? ' project-entry--featured' : ''}" data-project-card data-project-id="${escapeHtml(project.id)}">
+      <article class="project-entry ${toneClass}${isFeatured ? ' project-entry--featured' : ''}" data-project-card data-project-id="${escapeHtml(project.id)}">
         <div class="project-body">
           <div class="project-head">
-            <div class="project-meta">
-              <span>${escapeHtml(project.subtitle || project.badge)}</span>
-              ${project.period ? `<span>${escapeHtml(project.period)}</span>` : ''}
+            <div class="project-meta-row">
+              <span class="badge-pill">${escapeHtml(project.badge)}</span>
+              ${project.period ? `<span class="project-period">${escapeHtml(project.period)}</span>` : ''}
             </div>
             <h3 class="project-title">${escapeHtml(project.title)}</h3>
+            ${project.subtitle ? `<p class="project-subtitle">${escapeHtml(project.subtitle)}</p>` : ''}
           </div>
           ${
             bullets.length > 0
-              ? `<ul class="entry-bullets${isFeatured ? ' entry-bullets--columns' : ''}">
-                  ${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
-                </ul>`
+              ? isFeatured
+                ? `<div class="spotlight-grid">
+                    ${bullets
+                      .map(
+                        (b, idx) => `
+                        <div class="spotlight-cell">
+                          <span class="spotlight-num">0${idx + 1}</span>
+                          <p>${escapeHtml(b)}</p>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>`
+                : `<ul class="entry-bullets">
+                    ${bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
+                  </ul>`
               : ''
           }
         </div>
         <div class="project-foot">
-          <p class="stack-line" aria-label="${escapeHtml(project.title)} tech stack">
-            <span class="stack-label">Stack:</span>
-            ${project.stack.map((tech) => `<span class="stack-item">${escapeHtml(tech)}</span>`).join('<span class="stack-sep" aria-hidden="true"> · </span>')}
-          </p>
+          <div class="tag-row" aria-label="${escapeHtml(project.title)} tech stack">
+            ${project.stack.map((tech) => `<span class="tag-item">${escapeHtml(tech)}</span>`).join('')}
+          </div>
           ${
             hasRepo
-              ? `<a class="inline-link" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
+              ? `<a class="btn btn-sm project-repo-btn" href="${escapeHtml(project.repoUrl)}" target="_blank" rel="noopener noreferrer">
                   ${escapeHtml(project.repoLabel || 'GitHub')} ${ICONS.arrowUpRight}
                 </a>`
               : ''
@@ -227,13 +245,14 @@ function renderApp() {
         <div class="container">
           <div class="hero-grid">
             <div class="hero-copy">
-              <p class="hero-kicker">
+              <div class="hero-kicker">
+                <span class="kicker-dot" aria-hidden="true"></span>
                 <span>${escapeHtml(profile.role)}</span>
                 <span class="kicker-sep" aria-hidden="true">·</span>
                 <span>${escapeHtml(profile.location)}</span>
                 <span class="kicker-sep" aria-hidden="true">·</span>
                 <span>${escapeHtml(profile.availability)}</span>
-              </p>
+              </div>
 
               <h1 class="hero-title">${escapeHtml(profile.name)}</h1>
               <p class="hero-summary">${escapeHtml(profile.summary)}</p>
@@ -262,7 +281,7 @@ function renderApp() {
               </div>
             </div>
 
-            <div class="hero-portrait-col">
+            <aside class="hero-aside-card">
               <figure class="portrait-frame">
                 <div class="portrait-media">
                   <img
@@ -284,29 +303,42 @@ function renderApp() {
                     height="240"
                   />
                 </div>
-                <figcaption class="portrait-caption">
-                  <span>3+ yrs engineering</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Go · Node · .NET · React · Angular</span>
+                <figcaption class="portrait-details">
+                  <div class="portrait-stat-row">
+                    <span class="portrait-stat-k">Experience</span>
+                    <span class="portrait-stat-v">3+ Years</span>
+                  </div>
+                  <div class="portrait-stat-row">
+                    <span class="portrait-stat-k">Focus</span>
+                    <span class="portrait-stat-v">Fintech · Gaming · SaaS</span>
+                  </div>
+                  <div class="portrait-stat-row">
+                    <span class="portrait-stat-k">Status</span>
+                    <span class="portrait-stat-v portrait-stat-accent">${escapeHtml(profile.availability)}</span>
+                  </div>
                 </figcaption>
               </figure>
-            </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      <section id="skills" class="section">
+      <section id="skills" class="section section-oat">
         <div class="container">
           <div class="section-header">
+            <p class="section-kicker">Capabilities</p>
             <h2 class="section-title">Technical Skills</h2>
-            <p class="section-subtitle">Core languages, frameworks, data stores, and infrastructure used in production.</p>
+            <p class="section-subtitle">Production technologies across high-concurrency backends, enterprise React and Angular interfaces, relational &amp; cache engines, and cloud observability.</p>
           </div>
           <div class="skills-grid">
             ${skills
               .map(
                 (group) => `
-                <article class="skill-group" data-skill-group="${escapeHtml(group.id)}">
-                  <h3 class="skill-group-title">${escapeHtml(group.title)}</h3>
+                <article class="skill-card skill-card--${escapeHtml(group.id)}" data-skill-group="${escapeHtml(group.id)}">
+                  <div class="skill-card-head">
+                    <h3 class="skill-group-title">${escapeHtml(group.title)}</h3>
+                    <span class="skill-count">${group.items.length} skills</span>
+                  </div>
                   <ul class="skill-list">
                     ${group.items.map((skill) => `<li>${escapeHtml(skill)}</li>`).join('')}
                   </ul>
@@ -320,18 +352,20 @@ function renderApp() {
       <section id="experience" class="section">
         <div class="container">
           <div class="section-header">
+            <p class="section-kicker">Career History</p>
             <h2 class="section-title">Experience</h2>
-            <p class="section-subtitle">3+ years building distributed MPC custody systems, real-time casino telemetry platforms, and modern React &amp; Angular frontends.</p>
+            <p class="section-subtitle">Delivering distributed MPC custody workflows, real-time slot telemetry pipelines, and modern React &amp; Angular web applications.</p>
           </div>
           <div class="experience-list">
             ${experience
               .map((exp) => {
                 const promotionNote = exp.promotionNote ? String(exp.promotionNote).trim() : '';
                 return `
-                <article class="exp-entry" data-experience-card>
+                <article class="exp-card" data-experience-card>
                   <div class="exp-aside">
                     <div class="exp-period">${escapeHtml(exp.period)}</div>
                     <div class="exp-location">${escapeHtml(exp.location)}</div>
+                    <div class="exp-company-badge">${escapeHtml(exp.company)}</div>
                   </div>
                   <div class="exp-main">
                     <div class="exp-header">
@@ -345,10 +379,9 @@ function renderApp() {
                     <ul class="entry-bullets">
                       ${exp.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
                     </ul>
-                    <p class="stack-line" aria-label="${escapeHtml(exp.company)} technologies">
-                      <span class="stack-label">Stack:</span>
-                      ${exp.tags.map((t) => `<span class="stack-item">${escapeHtml(t)}</span>`).join('<span class="stack-sep" aria-hidden="true"> · </span>')}
-                    </p>
+                    <div class="tag-row" aria-label="${escapeHtml(exp.company)} technologies">
+                      ${exp.tags.map((t) => `<span class="tag-item">${escapeHtml(t)}</span>`).join('')}
+                    </div>
                   </div>
                 </article>`;
               })
@@ -357,12 +390,13 @@ function renderApp() {
         </div>
       </section>
 
-      <section id="projects" class="section">
+      <section id="projects" class="section section-oat">
         <div class="container">
           <div class="section-head-row">
             <div class="section-header">
+              <p class="section-kicker">Engineering Work</p>
               <h2 class="section-title">Projects</h2>
-              <p class="section-subtitle">Independent multi-domain SaaS architecture, Go financial microservices, and Kubernetes reliability tooling.</p>
+              <p class="section-subtitle">Independent 21-domain SaaS architecture, Go double-entry ledger microservices, and Kubernetes reliability tooling.</p>
             </div>
 
             <div class="filter-bar" role="group" aria-label="Filter projects by category">
@@ -388,22 +422,22 @@ function renderApp() {
       <section id="education" class="section">
         <div class="container">
           <div class="section-header">
+            <p class="section-kicker">Academic &amp; Research</p>
             <h2 class="section-title">Education &amp; Publication</h2>
           </div>
 
           <div class="research-grid">
-            <article class="editorial-panel">
+            <article class="editorial-panel editorial-panel--sand">
               <div class="panel-body">
                 <div class="panel-meta">
-                  <span>${escapeHtml(education.period)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>CGPA: ${escapeHtml(education.cgpa)}</span>
+                  <span class="badge-pill">${escapeHtml(education.period)}</span>
+                  <span class="badge-pill">CGPA: ${escapeHtml(education.cgpa)}</span>
                 </div>
                 <h3 class="panel-title">${escapeHtml(education.degree)}</h3>
                 <p class="panel-subtitle">${escapeHtml(education.school)}</p>
               </div>
               <div class="panel-foot">
-                <p class="panel-note">1-page ATS-friendly PDF resume available for immediate review.</p>
+                <p class="panel-note">1-page ATS-friendly PDF resume available to preview or download.</p>
                 <div class="panel-actions">
                   <button type="button" class="btn btn-sm btn-primary" id="open-resume-btn-2">${ICONS.fileText} Preview Resume</button>
                   <a class="btn btn-sm" href="${escapeHtml(profile.resumeUrl)}" download>${ICONS.download} Download PDF</a>
@@ -411,12 +445,11 @@ function renderApp() {
               </div>
             </article>
 
-            <article class="editorial-panel">
+            <article class="editorial-panel editorial-panel--oat">
               <div class="panel-body">
                 <div class="panel-meta">
-                  <span>${escapeHtml(publication.venue)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>${escapeHtml(publication.role)}</span>
+                  <span class="badge-pill">${escapeHtml(publication.venue)}</span>
+                  <span class="badge-pill">${escapeHtml(publication.role)}</span>
                 </div>
                 <h3 class="panel-title">${escapeHtml(publication.title)}</h3>
                 <p class="doi-line">
@@ -427,8 +460,8 @@ function renderApp() {
                 </p>
               </div>
               <div class="panel-foot">
-                <a class="inline-link" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
-                  Read on IEEE Xplore ${ICONS.arrowUpRight}
+                <a class="btn btn-sm" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">
+                  View IEEE DOI ${ICONS.arrowUpRight}
                 </a>
               </div>
             </article>
@@ -436,10 +469,11 @@ function renderApp() {
         </div>
       </section>
 
-      <section id="contact" class="section">
+      <section id="contact" class="section section-oat">
         <div class="container">
           <div class="section-header">
-            <h2 class="section-title">Contact</h2>
+            <p class="section-kicker">Connect</p>
+            <h2 class="section-title">Get in Touch</h2>
             <p class="section-subtitle">${escapeHtml(contact.note)}</p>
           </div>
 

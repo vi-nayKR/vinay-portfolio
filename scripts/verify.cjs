@@ -437,7 +437,7 @@ async function verifyGeometryAndContainers(cdp, vp) {
     // 2. Clip check (el.scrollWidth <= el.clientWidth) on text/interactive/cards
     const clipViolations = [];
     const clipCandidates = document.querySelectorAll(
-      'header a, header button, main a, main button, main h1, main h2, main h3, main .skill-list li, main article, footer a, footer span, .contact-item-value'
+      'header a, header button, main a, main button, main h1, main h2, main h3, main .skill-list li, main .tag-item, main .badge-pill, main article, footer a, footer span, .contact-item-value'
     );
     for (const el of clipCandidates) {
       if (!isVisible(el)) continue;
@@ -473,13 +473,17 @@ async function verifyGeometryAndContainers(cdp, vp) {
       '.hero-grid',
       '.hero-actions',
       '.identity-strip',
+      '.portrait-stat-row',
       '.skills-grid',
+      '.skill-card-head',
       '.skill-list',
       '.experience-list',
-      '.exp-entry',
+      '.exp-card',
+      '.tag-row',
       '.section-head-row',
       '.filter-bar',
       '.projects-grid',
+      '.spotlight-grid',
       '.project-foot',
       '.research-grid',
       '.panel-actions',
@@ -655,12 +659,16 @@ async function run() {
           paymentsRepo: Boolean(document.querySelector('a[href*="github.com/vi-nayKR/payments"]')),
           k8sRepo: Boolean(document.querySelector('a[href*="github.com/vi-nayKR/k8s-resilience"]')),
         };
+        const loadedFamilies = Array.from(document.fonts || [])
+          .filter((f) => f.status === 'loaded')
+          .map((f) => f.family.replace(/["']/g, ''));
         return {
           title: document.title,
           docWidth: document.documentElement.scrollWidth,
           winWidth: window.innerWidth,
           hasVkrBadge: Boolean(document.querySelector('.brand-monogram')) || (document.querySelector('header .brand')?.textContent || '').includes('VKR'),
           hasAboutPortfolioLink: Boolean(document.querySelector('#about a[href*="portfolio.vinaykr.workers.dev"]')),
+          loadedFamilies: Array.from(new Set(loadedFamilies)),
           expCards: document.querySelectorAll('[data-experience-card]').length,
           projectCards: document.querySelectorAll('[data-project-card]').length,
           skillGroups,
@@ -674,6 +682,8 @@ async function run() {
       assert.equal(domReport.title, 'Vinay K R | Full Stack Engineer');
       assert.equal(domReport.hasVkrBadge, false, `${vp.name}: header brand must not contain VKR monogram badge`);
       assert.equal(domReport.hasAboutPortfolioLink, false, `${vp.name}: #about must not show redundant portfolio link`);
+      assert(domReport.loadedFamilies.includes('Lora'), `${vp.name}: Lora serif font failed to load`);
+      assert(domReport.loadedFamilies.includes('Figtree'), `${vp.name}: Figtree sans font failed to load`);
       assert.equal(domReport.expCards, 2, `${vp.name}: expected 2 experience cards`);
       assert.equal(domReport.projectCards, 3, `${vp.name}: expected 3 project cards`);
       assert.equal(domReport.skillGroups, 4, `${vp.name}: expected 4 skill groups`);
