@@ -355,7 +355,7 @@ textarea {
    Sections, Color-Blocked Bands & Typography
    ═══════════════════════════════════════════════════════════════ */
 .section {
-  padding-block: clamp(3.25rem, 6vw, 4.75rem);
+  padding-block: clamp(1.65rem, 3vw, 2.35rem);
   border-top: 1px solid var(--border);
 }
 
@@ -364,7 +364,7 @@ textarea {
 }
 
 .section-header {
-  margin-bottom: clamp(1.6rem, 3vw, 2.25rem);
+  margin-bottom: clamp(1rem, 2vw, 1.45rem);
 }
 
 .section-kicker {
@@ -407,8 +407,8 @@ textarea {
    Hero / Identity
    ═══════════════════════════════════════════════════════════════ */
 .hero {
-  padding-top: clamp(2.75rem, 5.5vw, 4.5rem);
-  padding-bottom: clamp(3rem, 5.5vw, 4.5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.35rem);
+  padding-bottom: clamp(1.65rem, 3vw, 2.35rem);
 }
 
 .hero-grid {
@@ -886,7 +886,7 @@ textarea {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.15rem 1.5rem;
-  margin-bottom: clamp(1.6rem, 3vw, 2.25rem);
+  margin-bottom: clamp(1rem, 2vw, 1.45rem);
 }
 
 .section-head-row .section-header {
@@ -1330,7 +1330,7 @@ dialog.resume-dialog::backdrop {
 .site-footer {
   background: var(--footer-bg);
   color: var(--footer-fg);
-  padding-block: 2rem;
+  padding-block: 1.4rem;
   font-size: 0.84rem;
 }
 
