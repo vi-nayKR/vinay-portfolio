@@ -77,7 +77,7 @@ function applyTheme(themeId) {
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', resolved === 'dark' ? '#11141A' : '#FFFFFF');
+    themeMeta.setAttribute('content', resolved === 'dark' ? '#000000' : '#FFFFFF');
   }
 
   try {
@@ -245,15 +245,6 @@ function renderApp() {
         <div class="container">
           <div class="hero-grid">
             <div class="hero-copy">
-              <div class="hero-kicker">
-                <span class="kicker-dot" aria-hidden="true"></span>
-                <span>${escapeHtml(profile.role)}</span>
-                <span class="kicker-sep" aria-hidden="true">·</span>
-                <span>${escapeHtml(profile.location)}</span>
-                <span class="kicker-sep" aria-hidden="true">·</span>
-                <span>${escapeHtml(profile.availability)}</span>
-              </div>
-
               <h1 class="hero-title">${escapeHtml(profile.name)}</h1>
               <p class="hero-summary">${escapeHtml(profile.summary)}</p>
 

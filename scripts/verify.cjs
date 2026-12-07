@@ -1090,8 +1090,10 @@ async function run() {
       document.querySelector('[data-theme-id="dark"]').click();
       await new Promise((r) => setTimeout(r, 300));
       const darkApplied = document.documentElement.classList.contains('theme-dark');
+      const darkBodyBg = getComputedStyle(document.body).backgroundColor;
       const darkAvatarDarkOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-dark')).opacity);
       const darkAvatarLightOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-light')).opacity);
+      const hasHeroKicker = Boolean(document.querySelector('.hero-kicker'));
 
       document.querySelector('[data-theme-id="light"]').click();
       await new Promise((r) => setTimeout(r, 300));
@@ -1149,6 +1151,8 @@ async function run() {
 
       return {
         darkApplied,
+        darkBodyBg,
+        hasHeroKicker,
         darkAvatarDarkOp,
         darkAvatarLightOp,
         lightApplied,
@@ -1172,6 +1176,8 @@ async function run() {
     })()`);
 
     assert(interactive.darkApplied && interactive.lightApplied, 'Theme switcher light/dark failed');
+    assert.equal(interactive.darkBodyBg, 'rgb(0, 0, 0)', `Dark mode bg must be AMOLED black rgb(0, 0, 0), got ${interactive.darkBodyBg}`);
+    assert.equal(interactive.hasHeroKicker, false, 'Removed .hero-kicker pill must not exist');
     assert(
       interactive.darkAvatarDarkOp > 0.9 && interactive.darkAvatarLightOp < 0.1,
       `Dark theme did not show dark portrait (dark=${interactive.darkAvatarDarkOp}, light=${interactive.darkAvatarLightOp})`

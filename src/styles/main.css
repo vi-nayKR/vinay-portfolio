@@ -37,37 +37,37 @@
 }
 
 .theme-dark {
-  --bg: #11141A;
-  --bg-oat: #161A22;
-  --surface: #1B2029;
-  --surface-sand: #1E2532;
-  --surface-oat: #191E28;
-  --surface-sky: #1B2434;
-  --surface-sage: #18202B;
-  --surface-clay: #1D2536;
-  --surface-subtle: #232A38;
-  --text: #F1F5F9;
+  --bg: #000000;
+  --bg-oat: #05070B;
+  --surface: #0A0E16;
+  --surface-sand: #071022;
+  --surface-oat: #070B12;
+  --surface-sky: #071329;
+  --surface-sage: #081122;
+  --surface-clay: #08142B;
+  --surface-subtle: #0D182E;
+  --text: #F8FAFC;
   --text-muted: #CBD5E1;
   --text-subtle: #94A3B8;
-  --accent: #A8C7FA;
-  --accent-clay: #7CACF8;
-  --accent-sky: #A8C7FA;
-  --accent-sage: #A8C7FA;
-  --border: #2A3242;
-  --border-strong: #3E4A61;
-  --nav-bg: rgba(17, 20, 26, 0.92);
-  --btn-primary-bg: #A8C7FA;
-  --btn-primary-fg: #062E6F;
-  --btn-primary-hover: #C2D7FB;
-  --spotlight-bg: #18202E;
+  --accent: #60A5FA;
+  --accent-clay: #2563EB;
+  --accent-sky: #60A5FA;
+  --accent-sage: #60A5FA;
+  --border: #172236;
+  --border-strong: #233657;
+  --nav-bg: rgba(0, 0, 0, 0.92);
+  --btn-primary-bg: #0B57D0;
+  --btn-primary-fg: #FFFFFF;
+  --btn-primary-hover: #0842A0;
+  --spotlight-bg: #071329;
   --spotlight-fg: #F8FAFC;
   --spotlight-muted: #CBD5E1;
-  --spotlight-surface: #222C3E;
-  --spotlight-border: #334155;
-  --footer-bg: #0B0E13;
+  --spotlight-surface: #0C1B38;
+  --spotlight-border: #19315C;
+  --footer-bg: #000000;
   --footer-fg: #94A3B8;
   --footer-strong: #F8FAFC;
-  --dialog-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.78);
+  --dialog-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.92);
 }
 
 :root {
@@ -420,47 +420,6 @@ textarea {
 
 .hero-copy {
   min-width: 0;
-}
-
-.hero-kicker {
-  margin: 0 0 0.85rem;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.55rem;
-  padding: 0.32rem 0.72rem;
-  border-radius: 999px;
-  background: var(--surface-oat);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  max-width: 100%;
-}
-
-.hero-kicker span:not(.kicker-dot) {
-  white-space: nowrap;
-}
-
-.kicker-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-clay);
-  flex-shrink: 0;
-}
-
-@media (max-width: 480px) {
-  .hero-kicker {
-    border-radius: var(--radius-sm);
-    padding: 0.35rem 0.65rem;
-    gap: 0.2rem 0.6rem;
-  }
-
-  .hero-kicker .kicker-sep {
-    display: none;
-  }
 }
 
 .hero-title {
