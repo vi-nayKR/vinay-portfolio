@@ -407,8 +407,8 @@ textarea {
    Hero / Identity
    ═══════════════════════════════════════════════════════════════ */
 .hero {
-  padding-top: clamp(1.5rem, 3vw, 2.35rem);
-  padding-bottom: clamp(1.65rem, 3vw, 2.35rem);
+  padding-top: clamp(1rem, 2vw, 1.5rem);
+  padding-bottom: clamp(1.35rem, 2.5vw, 1.85rem);
 }
 
 .hero-grid {
@@ -1407,7 +1407,7 @@ dialog.resume-dialog::backdrop {
   .hero-grid {
     grid-template-columns: minmax(0, 1.25fr) 236px;
     gap: 2rem;
-    align-items: center;
+    align-items: start;
   }
 
   .skills-grid {
@@ -1503,7 +1503,7 @@ dialog.resume-dialog::backdrop {
   .hero-grid {
     grid-template-columns: minmax(0, 1.55fr) minmax(300px, 360px);
     gap: clamp(2.5rem, 4.5vw, 4.5rem);
-    align-items: center;
+    align-items: start;
   }
 
   .hero-summary {
