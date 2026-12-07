@@ -617,9 +617,15 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
       };
     });
 
+    const contactChannels = document.querySelector('.contact-channels');
+    const contactFormPanel = document.querySelector('.contact-form-panel');
     return {
       winWidth: window.innerWidth,
       clientWidth: document.documentElement.clientWidth,
+      contactHeightDiff:
+        contactChannels && contactFormPanel
+          ? Math.abs(contactChannels.getBoundingClientRect().height - contactFormPanel.getBoundingClientRect().height)
+          : null,
       nav: {
         menuToggleVisible: isVisible(menuToggle),
         navLinksVisible: isVisible(navLinks),
@@ -662,6 +668,10 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
         `${vp.name}: ${c.label} contentWidth ${Math.round(c.contentWidth)} < 88% of viewport (${Math.round(minContentWidth)})`
       );
     }
+    assert(
+      layout.contactHeightDiff !== null && layout.contactHeightDiff <= 2,
+      `${vp.name}: Contact left and right card heights must match (diff=${layout.contactHeightDiff}px)`
+    );
   }
 
   // R1: Navigation mode assertions
@@ -1078,9 +1088,19 @@ async function run() {
 
     const interactive = await cdp.evalJs(`(async () => {
       document.querySelector('[data-theme-id="dark"]').click();
+      await new Promise((r) => setTimeout(r, 300));
       const darkApplied = document.documentElement.classList.contains('theme-dark');
+      const darkAvatarDarkOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-dark')).opacity);
+      const darkAvatarLightOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-light')).opacity);
+
       document.querySelector('[data-theme-id="light"]').click();
+      await new Promise((r) => setTimeout(r, 300));
       const lightApplied = document.documentElement.classList.contains('theme-light');
+      const lightAvatarDarkOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-dark')).opacity);
+      const lightAvatarLightOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-light')).opacity);
+      const lightSpotlightBg = getComputedStyle(document.querySelector('.project-entry--spotlight')).backgroundColor;
+      const lightFooterBg = getComputedStyle(document.querySelector('.site-footer')).backgroundColor;
+
       document.querySelector('[data-theme-id="system"]').click();
       const systemDataset = document.documentElement.dataset.theme;
 
@@ -1129,7 +1149,13 @@ async function run() {
 
       return {
         darkApplied,
+        darkAvatarDarkOp,
+        darkAvatarLightOp,
         lightApplied,
+        lightAvatarDarkOp,
+        lightAvatarLightOp,
+        lightSpotlightBg,
+        lightFooterBg,
         systemDataset,
         fullstackCount,
         backendCount,
@@ -1146,6 +1172,24 @@ async function run() {
     })()`);
 
     assert(interactive.darkApplied && interactive.lightApplied, 'Theme switcher light/dark failed');
+    assert(
+      interactive.darkAvatarDarkOp > 0.9 && interactive.darkAvatarLightOp < 0.1,
+      `Dark theme did not show dark portrait (dark=${interactive.darkAvatarDarkOp}, light=${interactive.darkAvatarLightOp})`
+    );
+    assert(
+      interactive.lightAvatarLightOp > 0.9 && interactive.lightAvatarDarkOp < 0.1,
+      `Light theme did not show light portrait (light=${interactive.lightAvatarLightOp}, dark=${interactive.lightAvatarDarkOp})`
+    );
+    const parseRgb = (str) => (str.match(/\d+/g) || []).slice(0, 3).map(Number);
+    const minLuma = (rgb) => (rgb.length === 3 ? (rgb[0] + rgb[1] + rgb[2]) / 3 : 0);
+    assert(
+      minLuma(parseRgb(interactive.lightSpotlightBg)) > 200,
+      `Light mode Medha spotlight must be light-themed, got ${interactive.lightSpotlightBg}`
+    );
+    assert(
+      minLuma(parseRgb(interactive.lightFooterBg)) > 200,
+      `Light mode footer must be light-themed, got ${interactive.lightFooterBg}`
+    );
     assert.equal(interactive.systemDataset, 'system', 'Theme switcher system failed');
     assert.equal(interactive.fullstackCount, 1, 'Fullstack filter should show 1 project');
     assert.equal(interactive.backendCount, 1, 'Backend filter should show 1 project');
