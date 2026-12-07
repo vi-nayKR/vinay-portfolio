@@ -619,6 +619,7 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
 
     return {
       winWidth: window.innerWidth,
+      clientWidth: document.documentElement.clientWidth,
       nav: {
         menuToggleVisible: isVisible(menuToggle),
         navLinksVisible: isVisible(navLinks),
@@ -652,8 +653,8 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
     for (const c of layout.containers) {
       assert(c.left <= 1, `${vp.name}: ${c.label} not flush left (left=${c.left})`);
       assert(
-        c.right >= layout.winWidth - 1,
-        `${vp.name}: ${c.label} not flush right (right=${c.right}, innerWidth=${layout.winWidth})`
+        c.right >= layout.clientWidth - 1,
+        `${vp.name}: ${c.label} not flush right (right=${c.right}, clientWidth=${layout.clientWidth})`
       );
       assert.equal(c.maxWidth, 'none', `${vp.name}: ${c.label} expected max-width: none, got ${c.maxWidth}`);
       assert(

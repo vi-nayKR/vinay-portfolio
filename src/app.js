@@ -77,7 +77,7 @@ function applyTheme(themeId) {
 
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', resolved === 'dark' ? '#141413' : '#FAF9F5');
+    themeMeta.setAttribute('content', resolved === 'dark' ? '#11141A' : '#FFFFFF');
   }
 
   try {
