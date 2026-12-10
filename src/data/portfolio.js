@@ -110,7 +110,7 @@ export const portfolioData = {
       bullets: [
         'Engineered distributed MPC threshold signing across Node.js (liminal-node-api), LiminalJs, and @lmnl/cloudsigner with Azure Key Vault (ECDSA EVM/BTC, EdDSA Solana/Stellar), using Redis TTL session locks and idempotent rounds to prevent stuck sessions or double-signing.',
         'Built a short-circuiting Firewall Policy Engine (Node.js + Angular) evaluating per-org/wallet rules (allow/blocklists, velocity limits, IP/time/geo rules, FATF Travel Rule, async TRM Labs risk screening with fallback timeouts) with Redis caching and an Angular policy module.',
-        'Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC & IP allowlist guards) with Redis nonce replay protection for step-up 2FA, plus Angular guards, interceptors, and RxJS BehaviorSubject org switching.',
+        'Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC & IP allowlist guards) with Redis nonce replay protection for step-up 2FA; built corresponding Angular guards, interceptors, and RxJS BehaviorSubject org switching on the frontend.',
       ],
       tags: ['Node.js', 'Angular', 'TypeScript', 'Redis', 'Auth0', 'Azure Key Vault', 'RxJS'],
     },
@@ -125,7 +125,7 @@ export const portfolioData = {
       bullets: [
         'Built high-throughput Go (Golang) telemetry-ingestion services and C# / .NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform collecting status and usage events across casino floor hardware.',
         'Developed C# / ASP.NET Core Web APIs for Engage, a cross-platform player management application powering player onboarding, profile management, and unified workflows across slot machines and table games.',
-        'Led frontend modernization migrating legacy Angular applications to React for 2 enterprise clients, rebuilding modular reusable UI components, routing, state management, and REST API integrations to improve maintainability and performance.',
+        'Led frontend modernization for 2 enterprise clients, rewriting legacy AngularJS screens to Angular and migrating Angular apps to React with modular UI components, routing, state management, and REST APIs.',
         'Diagnosed and resolved a critical Angular / RxJS WebSocket subscription memory leak causing slot-machine terminals to hang after ~1 hour of operation, restoring multi-day hardware uptime.',
       ],
       tags: ['Go', 'C# / .NET Core', 'React', 'Angular', 'SQL Server', 'RxJS', 'WebSockets'],
@@ -151,7 +151,7 @@ export const portfolioData = {
       ],
       bullets: [
         'Co-founded a 2-member bootstrapped pandit–yajman ceremony discovery & booking platform (nominal pandit booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web & admin UIs with RS256 JWT RBAC.',
-        'Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, plus PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.',
+        'Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, alongside PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.',
         'Engineered a scalable WebSocket chat gateway using Go goroutines, bounded worker pools, graceful shutdown, and Redis Pub/Sub fan-out across pods.',
         'Automated multi-environment CI/CD & GitOps via GitHub Actions, Docker, Kustomize, and Argo CD on Kubernetes (k3s), Sealed Secrets, default-deny NetworkPolicies, and Traefik.',
       ],
@@ -181,7 +181,7 @@ export const portfolioData = {
       badge: 'Kubernetes · SRE',
       stack: ['Go', 'Kubernetes', 'Docker', 'Kustomize', 'Conftest/Rego', 'Bash'],
       bullets: [
-        'Built a cloud-native reliability suite in Go & Bash enforcing Conftest/Rego admission/manifest guardrails on Kustomize overlays, 99.5% SLO health probes, and 7 automated Kubernetes chaos/failure recovery playbooks.',
+        'Engineered a scratch-based Go probe service validated by 19 Conftest/Rego CI policy checks and 7 kind game days; paired maxUnavailable=0, PDB minAvailable=2, and a 5s preStop hook to eliminate worker-drain 503s (0 failed 250ms probes).',
       ],
       repoLabel: 'github.com/vi-nayKR/k8s-resilience',
       repoUrl: 'https://github.com/vi-nayKR/k8s-resilience',
