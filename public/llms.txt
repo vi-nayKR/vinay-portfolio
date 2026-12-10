@@ -31,10 +31,10 @@ Full Stack Engineer with 3+ years of experience building high-concurrency Go (Go
 ## Projects
 
 - **Medha — Pandit & Yajman Discovery Platform (2-Member Bootstrapped Startup)** (Mar 2026 – Nov 2026):
-  Stack: Go (Chi, pgx), Angular, TypeScript, PostgreSQL (PostGIS), Redis, Kubernetes (k3s), Argo CD
-  - Co-founded a 2-member bootstrapped pandit–yajman ceremony discovery & booking platform (nominal pandit booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and Angular UI with RS256 JWT RBAC.
-  - Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, plus PostGIS (GIST) spatial discovery and keyset pagination sustaining <300 ms p95 REST latency.
-  - Engineered a scalable WebSocket chat gateway using Go goroutines, bounded worker pools, graceful shutdown, and Redis Pub/Sub fan-out across pods, paired with Angular Reactive Forms & RxJS streams.
+  Stack: Go (Chi, pgx), React 19, TypeScript, PostgreSQL (PostGIS), Redis, Kubernetes (k3s), Argo CD
+  - Co-founded a 2-member bootstrapped pandit–yajman ceremony discovery & booking platform (nominal pandit booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web & admin UIs with RS256 JWT RBAC.
+  - Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, plus PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.
+  - Engineered a scalable WebSocket chat gateway using Go goroutines, bounded worker pools, graceful shutdown, and Redis Pub/Sub fan-out across pods.
   - Automated multi-environment CI/CD & GitOps via GitHub Actions, Docker, Kustomize, and Argo CD on Kubernetes (k3s), Sealed Secrets, default-deny NetworkPolicies, and Traefik.
 
 - **Distributed Payments & Ledger Engine** (https://github.com/vi-nayKR/payments):
