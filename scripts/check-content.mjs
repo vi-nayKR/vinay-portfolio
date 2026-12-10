@@ -162,15 +162,15 @@ assert.deepEqual(experience[1], {
 assert.equal(projects.length, 3, 'Expected exactly 3 projects');
 assert.deepEqual(projects[0], {
   id: 'medha',
-  title: 'Medha — Multi-Domain SaaS Platform',
-  subtitle: 'Independent Bootstrapped Build',
+  title: 'Medha — Pandit & Yajman Discovery Platform',
+  subtitle: '2-Member Bootstrapped Startup',
   period: 'Mar 2026 – Nov 2026',
   category: 'fullstack',
-  badge: 'SaaS · Modular Monolith',
+  badge: 'Bootstrapped Startup · Modular Monolith',
   stack: ['Go (Chi, pgx)', 'Angular', 'TypeScript', 'PostgreSQL (PostGIS)', 'Redis', 'Kubernetes (k3s)', 'Argo CD'],
   bullets: [
-    'Architected a 21-domain Go modular monolith (Chi, pgx) and Angular / TypeScript interfaces across ~50 SQL migrations with domain interfaces, slog logging, RFC 7807 errors, and RS256 JWT RBAC.',
-    'Built a context-propagated PostgreSQL transaction executor with row-level locking preventing double bookings, plus PostGIS (GIST) spatial discovery and keyset pagination sustaining <300 ms p95 REST latency.',
+    'Co-founded a 2-member bootstrapped pandit–yajman ceremony discovery & booking platform (nominal pandit booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and Angular UI with RS256 JWT RBAC.',
+    'Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, plus PostGIS (GIST) spatial discovery and keyset pagination sustaining <300 ms p95 REST latency.',
     'Engineered a scalable WebSocket chat gateway using Go goroutines, bounded worker pools, graceful shutdown, and Redis Pub/Sub fan-out across pods, paired with Angular Reactive Forms & RxJS streams.',
     'Automated multi-environment CI/CD & GitOps via GitHub Actions, Docker, Kustomize, and Argo CD on Kubernetes (k3s), Sealed Secrets, default-deny NetworkPolicies, and Traefik.',
   ],
