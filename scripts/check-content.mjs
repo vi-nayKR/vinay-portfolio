@@ -15,7 +15,6 @@ const STALE_STRINGS = [
   'LeetCode',
   'NeetCode',
   'x.com/vnay_kr',
-  'medha-platform-api',
   'medha-platform-infra',
   'medhainnovation2026.workers.dev',
   'Market-Data Terminal',
@@ -44,7 +43,7 @@ assert.equal(profile.portfolioLabel, 'portfolio.vinaykr.workers.dev');
 assert.equal(profile.portfolioUrl, 'https://portfolio.vinaykr.workers.dev');
 assert.equal(
   profile.summary,
-  'Full Stack Engineer with 3+ years of experience building high-concurrency Go (Golang), Node.js, and .NET backends, distributed systems, and enterprise React and Angular web applications across fintech, regulated gaming, and SaaS. Skilled in Go concurrency, PostgreSQL, SQL Server, Redis, TypeScript, RxJS, Auth0 RBAC, Docker, Kubernetes, and AWS.'
+  'Full Stack Engineer with 3+ years of experience building high-concurrency Go (Golang), Node.js, and C# / .NET distributed backends and enterprise React and Angular applications across fintech, digital-asset custody, regulated gaming, and SaaS. Skilled in transaction integrity, multi-tenant Auth0 RBAC security, PostgreSQL, SQL Server, Redis, Docker, Kubernetes, and AWS.'
 );
 assert.deepEqual(profile.stackHighlight, [
   'Go (Golang)',
@@ -99,7 +98,7 @@ assert.deepEqual(skills, [
       'PostgreSQL (PostGIS, Row-Level Locking, ACID Transactions, Keyset Pagination)',
       'SQL Server (SSMS)',
       'Redis (Pub/Sub, Caching, Session Locks, Nonce Protection)',
-      'Auth0 (JWT, 2FA, Multi-Tenant RBAC)',
+      'Auth0 (JWT, Step-Up 2FA, Multi-Tenant RBAC)',
       'Azure Key Vault',
     ],
   },
@@ -110,7 +109,7 @@ assert.deepEqual(skills, [
     items: [
       'AWS (S3, IAM, CloudWatch, ECS)',
       'Docker',
-      'Kubernetes (k3s)',
+      'Kubernetes',
       'Argo CD (GitOps)',
       'GitHub Actions',
       'GitLab CI/CD',
@@ -123,9 +122,27 @@ assert.deepEqual(skills, [
   },
 ]);
 
-// 3. Verify 2 experience roles verbatim
-assert.equal(experience.length, 2, 'Expected exactly 2 experience roles');
+// 3. Verify 3 experience roles verbatim
+assert.equal(experience.length, 3, 'Expected exactly 3 experience roles');
 assert.deepEqual(experience[0], {
+  id: 'medha',
+  company: 'Medha',
+  legalEntity: '2-Member Bootstrapped Startup',
+  promotionNote: '',
+  role: 'Pandit & Yajman Discovery Platform',
+  period: 'Mar 2026 – Nov 2026',
+  location: 'Bengaluru, India',
+  bullets: [
+    'Co-founded a 2-member bootstrapped ceremony discovery and booking platform (nominal booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web and admin UIs with RS256 JWT RBAC.',
+    'Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, alongside PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.',
+    'Engineered a scalable WebSocket chat gateway (Go goroutines, bounded worker pools, graceful shutdown, Redis Pub/Sub fan-out) and automated CI/CD & GitOps via GitHub Actions, Docker, Kustomize, Argo CD on k3s, Sealed Secrets, NetworkPolicies, and Traefik.',
+  ],
+  tags: ['Go (Chi, pgx)', 'React 19', 'TypeScript', 'PostgreSQL (PostGIS)', 'Redis', 'Kubernetes (k3s)', 'Argo CD'],
+  repoLabel: 'github.com/vi-nayKR/medha-platform-api',
+  repoUrl: 'https://github.com/vi-nayKR/medha-platform-api',
+});
+
+assert.deepEqual(experience[1], {
   id: 'liminal',
   company: 'Liminal Custody',
   legalEntity: 'First Answer India Services Pvt Ltd',
@@ -134,78 +151,46 @@ assert.deepEqual(experience[0], {
   period: 'Nov 2025 – Mar 2026',
   location: 'Bengaluru, India',
   bullets: [
-    'Engineered distributed MPC threshold signing across Node.js (liminal-node-api), LiminalJs, and @lmnl/cloudsigner with Azure Key Vault (ECDSA EVM/BTC, EdDSA Solana/Stellar), using Redis TTL session locks and idempotent rounds to prevent stuck sessions or double-signing.',
-    'Built a short-circuiting Firewall Policy Engine (Node.js + Angular) evaluating per-org/wallet rules (allow/blocklists, velocity limits, IP/time/geo rules, FATF Travel Rule, async TRM Labs risk screening with fallback timeouts) with Redis caching and an Angular policy module.',
-    'Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC & IP allowlist guards) with Redis nonce replay protection for step-up 2FA; built corresponding Angular guards, interceptors, and RxJS BehaviorSubject org switching on the frontend.',
+    'Engineered distributed MPC threshold-signing workflows across Node.js microservices, TypeScript SDKs, and Azure Key Vault (ECDSA EVM/BTC, EdDSA Solana/Stellar) with Redis TTL session locks and idempotent rounds to prevent stuck sessions and double-signing.',
+    'Built a short-circuiting Firewall Policy Engine (Node.js + Angular) enforcing per-org/wallet rules (allow/blocklists, velocity limits, IP/time/geo rules, FATF Travel Rule, async TRM Labs risk screening with fallback timeouts) with Redis caching and an Angular policy module.',
+    'Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC, IP allowlist guards) with Redis nonce replay protection for step-up 2FA, paired with Angular guards, interceptors, and RxJS BehaviorSubject org switching.',
   ],
   tags: ['Node.js', 'Angular', 'TypeScript', 'Redis', 'Auth0', 'Azure Key Vault', 'RxJS'],
 });
 
-assert.deepEqual(experience[1], {
+assert.deepEqual(experience[2], {
   id: 'lnw',
   company: 'Light & Wonder',
   legalEntity: 'LNW India Solutions Pvt Ltd',
-  promotionNote: 'Promoted from Associate SE & Full-Stack Intern',
+  promotionNote: 'Software Engineering Intern (Mar 2023 – Jul 2023): Completed a 16-week Full Stack engineering internship, earning full-time conversion to Associate Software Engineer.',
   role: 'Senior Associate Software Engineer',
-  period: 'Mar 2023 – Jul 2025',
+  period: 'Aug 2023 – Jul 2025',
   location: 'Bengaluru, India',
   bullets: [
-    'Built high-throughput Go (Golang) telemetry-ingestion services and C# / .NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform collecting status and usage events across casino floor hardware.',
-    'Developed C# / ASP.NET Core Web APIs for Engage, a cross-platform player management application powering player onboarding, profile management, and unified workflows across slot machines and table games.',
+    'Built high-throughput Go (Golang) telemetry-ingestion services and C# / .NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform ingesting continuous status and usage events across casino floor hardware.',
+    'Developed C# / ASP.NET Core Web APIs for Engage, a cross-platform player management system powering onboarding, profile management, and unified workflows across slot machines and table games.',
     'Led frontend modernization for 2 enterprise clients, rewriting legacy AngularJS screens to Angular and migrating Angular apps to React with modular UI components, routing, state management, and REST APIs.',
     'Diagnosed and resolved a critical Angular / RxJS WebSocket subscription memory leak causing slot-machine terminals to hang after ~1 hour of operation, restoring multi-day hardware uptime.',
   ],
   tags: ['Go', 'C# / .NET Core', 'React', 'Angular', 'SQL Server', 'RxJS', 'WebSockets'],
 });
 
-// 4. Verify 3 projects verbatim
-assert.equal(projects.length, 3, 'Expected exactly 3 projects');
+// 4. Verify 1 project verbatim
+assert.equal(projects.length, 1, 'Expected exactly 1 project');
 assert.deepEqual(projects[0], {
-  id: 'medha',
-  title: 'Medha — Pandit & Yajman Discovery Platform',
-  subtitle: '2-Member Bootstrapped Startup',
-  period: 'Mar 2026 – Nov 2026',
-  category: 'fullstack',
-  badge: 'Bootstrapped Startup · Modular Monolith',
-  stack: ['Go (Chi, pgx)', 'React 19', 'TypeScript', 'PostgreSQL (PostGIS)', 'Redis', 'Kubernetes (k3s)', 'Argo CD'],
-  bullets: [
-    'Co-founded a 2-member bootstrapped pandit–yajman ceremony discovery & booking platform (nominal pandit booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web & admin UIs with RS256 JWT RBAC.',
-    'Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, alongside PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.',
-    'Engineered a scalable WebSocket chat gateway using Go goroutines, bounded worker pools, graceful shutdown, and Redis Pub/Sub fan-out across pods.',
-    'Automated multi-environment CI/CD & GitOps via GitHub Actions, Docker, Kustomize, and Argo CD on Kubernetes (k3s), Sealed Secrets, default-deny NetworkPolicies, and Traefik.',
-  ],
-  repoLabel: null,
-  repoUrl: null,
-});
-
-assert.deepEqual(projects[1], {
   id: 'payments',
   title: 'Distributed Payments & Ledger Engine',
   subtitle: 'Go Microservice',
   period: '',
   category: 'backend',
-  badge: 'Go · gRPC · Ledger',
-  stack: ['Go', 'PostgreSQL', 'Redis', 'gRPC', 'NATS JetStream', 'Docker'],
+  badge: 'Go · gRPC (mTLS) · Ledger',
+  stack: ['Go', 'PostgreSQL', 'Redis', 'gRPC (mTLS)', 'NATS JetStream', 'OpenTelemetry', 'Docker'],
   bullets: [
-    'Engineered a double-entry ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox streaming over NATS JetStream and Redis idempotency keys in Docker.',
+    'Engineered a double-entry ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox streaming over NATS JetStream, and Redis idempotency keys in Docker.',
+    'Built a lease-based transfer saga orchestrator (hold, capture, compensating release, Redis velocity/risk screening) across 6 mTLS-secured Go services, verified via repeatable-read reconciliation, OpenTelemetry tracing, and a Toxiproxy chaos harness.',
   ],
   repoLabel: 'github.com/vi-nayKR/payments',
   repoUrl: 'https://github.com/vi-nayKR/payments',
-});
-
-assert.deepEqual(projects[2], {
-  id: 'k8s-resilience',
-  title: 'Cloud-Native Kubernetes Resilience Suite',
-  subtitle: 'Platform Reliability',
-  period: '',
-  category: 'cloud',
-  badge: 'Kubernetes · SRE',
-  stack: ['Go', 'Kubernetes', 'Docker', 'Kustomize', 'Conftest/Rego', 'Bash'],
-  bullets: [
-    'Engineered a scratch-based Go probe service validated by 19 Conftest/Rego CI policy checks and 7 kind game days; paired maxUnavailable=0, PDB minAvailable=2, and a 5s preStop hook to eliminate worker-drain 503s (0 failed 250ms probes).',
-  ],
-  repoLabel: 'github.com/vi-nayKR/k8s-resilience',
-  repoUrl: 'https://github.com/vi-nayKR/k8s-resilience',
 });
 
 // 5. Verify education, publication, and contact

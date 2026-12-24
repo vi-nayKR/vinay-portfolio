@@ -116,13 +116,10 @@ function renderProjectsGrid(filterId) {
       const isFeatured = filterId === 'all' && project.id === 'medha';
       const bullets = Array.isArray(project.bullets) ? project.bullets : [];
       const hasRepo = Boolean(project.repoUrl);
-      const toneClass = isFeatured
-        ? 'project-entry--spotlight'
-        : project.id === 'payments'
+      const toneClass =
+        project.id === 'payments'
           ? 'project-entry--sky'
-          : project.id === 'k8s-resilience'
-            ? 'project-entry--sage'
-            : 'project-entry--oat';
+          : 'project-entry--oat';
 
       return `
       <article class="project-entry ${toneClass}${isFeatured ? ' project-entry--featured' : ''}" data-project-card data-project-id="${escapeHtml(project.id)}">
@@ -345,12 +342,13 @@ function renderApp() {
           <div class="section-header">
             <p class="section-kicker">Career History</p>
             <h2 class="section-title">Experience</h2>
-            <p class="section-subtitle">Delivering distributed MPC custody workflows, real-time slot telemetry pipelines, and modern React &amp; Angular web applications.</p>
+            <p class="section-subtitle">Co-founded a Go &amp; React ceremony booking platform and delivered distributed MPC custody workflows, real-time slot telemetry pipelines, and modern React &amp; Angular web applications.</p>
           </div>
           <div class="experience-list">
             ${experience
               .map((exp) => {
                 const promotionNote = exp.promotionNote ? String(exp.promotionNote).trim() : '';
+                const hasRepo = Boolean(exp.repoUrl);
                 return `
                 <article class="exp-card" data-experience-card>
                   <div class="exp-aside">
@@ -370,8 +368,17 @@ function renderApp() {
                     <ul class="entry-bullets">
                       ${exp.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}
                     </ul>
-                    <div class="tag-row" aria-label="${escapeHtml(exp.company)} technologies">
-                      ${exp.tags.map((t) => `<span class="tag-item">${escapeHtml(t)}</span>`).join('')}
+                    <div class="project-foot">
+                      <div class="tag-row" aria-label="${escapeHtml(exp.company)} technologies">
+                        ${exp.tags.map((t) => `<span class="tag-item">${escapeHtml(t)}</span>`).join('')}
+                      </div>
+                      ${
+                        hasRepo
+                          ? `<a class="btn btn-sm project-repo-btn" href="${escapeHtml(exp.repoUrl)}" target="_blank" rel="noopener noreferrer">
+                              ${escapeHtml(exp.repoLabel || 'GitHub')} ${ICONS.arrowUpRight}
+                            </a>`
+                          : ''
+                      }
                     </div>
                   </div>
                 </article>`;
@@ -387,23 +394,26 @@ function renderApp() {
             <div class="section-header">
               <p class="section-kicker">Engineering Work</p>
               <h2 class="section-title">Projects</h2>
-              <p class="section-subtitle">Independent 21-domain SaaS architecture, Go double-entry ledger microservices, and Kubernetes reliability tooling.</p>
+              <p class="section-subtitle">Double-entry ledger microservice and lease-based transfer saga orchestrator in Go with gRPC (mTLS), PostgreSQL, Redis, and NATS JetStream.</p>
             </div>
-
-            <div class="filter-bar" role="group" aria-label="Filter projects by category">
-              ${PROJECT_FILTERS.map(
-                (f, idx) => `
-                <button
-                  type="button"
-                  class="filter-btn"
-                  data-project-filter="${f.id}"
-                  data-filter="${f.id}"
-                  aria-pressed="${String(idx === 0)}"
-                >
-                  ${escapeHtml(f.label)}
-                </button>`
-              ).join('')}
-            </div>
+            ${
+              portfolioData.projects.length > 1
+                ? `<div class="filter-bar" role="group" aria-label="Filter projects by category">
+                    ${PROJECT_FILTERS.map(
+                      (f, idx) => `
+                      <button
+                        type="button"
+                        class="filter-btn"
+                        data-project-filter="${f.id}"
+                        data-filter="${f.id}"
+                        aria-pressed="${String(idx === 0)}"
+                      >
+                        ${escapeHtml(f.label)}
+                      </button>`
+                    ).join('')}
+                  </div>`
+                : ''
+            }
           </div>
 
           <div id="projects-grid" class="projects-grid"></div>

@@ -28,7 +28,6 @@ const STALE_TEXT = [
   'LeetCode',
   'NeetCode',
   'x.com/vnay_kr',
-  'medha-platform-api',
   'medha-platform-infra',
   'medhainnovation2026.workers.dev',
   'Market-Data Terminal',
@@ -706,9 +705,9 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
 
   // R1: Rendered column count assertions across tiers
   const expectedByTier = {
-    mobile: { skills: 1, expList: 1, expCard: 1, spotlight: 1, contactGrid: 1, contactList: 1 },
-    tablet: { skills: 2, expList: 1, expCard: 2, spotlight: 2, contactGrid: 1, contactList: 2 },
-    laptop: { skills: 4, expList: 2, expCard: 1, spotlight: 4, contactGrid: 2, contactList: 1 },
+    mobile: { skills: 1, expList: 1, expCard: 1, contactGrid: 1, contactList: 1 },
+    tablet: { skills: 2, expList: 1, expCard: 2, contactGrid: 1, contactList: 2 },
+    laptop: { skills: 4, expList: 2, expCard: 1, contactGrid: 2, contactList: 1 },
   };
   const expected = expectedByTier[vp.tier];
 
@@ -730,11 +729,10 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
 
   assertColumns(layout.columns.skills, expected.skills, '.skills-grid');
   assertColumns(layout.columns.expList, expected.expList, '.experience-list');
-  assert.equal(layout.columns.expCards.length, 2, `${vp.name}: expected 2 .exp-card elements`);
+  assert.equal(layout.columns.expCards.length, 3, `${vp.name}: expected 3 .exp-card elements`);
   layout.columns.expCards.forEach((cardCols, idx) => {
     assertColumns(cardCols, expected.expCard, `.exp-card[${idx}]`);
   });
-  assertColumns(layout.columns.spotlight, expected.spotlight, '.spotlight-grid');
   assertColumns(layout.columns.contactGrid, expected.contactGrid, '.contact-grid');
   assertColumns(layout.columns.contactList, expected.contactList, '.contact-list');
 
@@ -743,7 +741,6 @@ async function verifyResponsiveLayoutAndFullWidth(cdp, vp) {
     skillsCols: layout.columns.skills.visualCols,
     expListCols: layout.columns.expList.visualCols,
     expCardCols: layout.columns.expCards.map((c) => c.visualCols),
-    spotlightCols: layout.columns.spotlight.visualCols,
     contactGridCols: layout.columns.contactGrid.visualCols,
     contactListCols: layout.columns.contactList.visualCols,
   });
@@ -864,7 +861,7 @@ async function run() {
           linkedin: Boolean(document.querySelector('a[href*="linkedin.com/in/vi-naykr"]')),
           github: Boolean(document.querySelector('a[href*="github.com/vi-nayKR"]')),
           paymentsRepo: Boolean(document.querySelector('a[href*="github.com/vi-nayKR/payments"]')),
-          k8sRepo: Boolean(document.querySelector('a[href*="github.com/vi-nayKR/k8s-resilience"]')),
+          medhaRepo: Boolean(document.querySelector('a[href*="github.com/vi-nayKR/medha-platform-api"]')),
         };
         const loadedFamilies = Array.from(document.fonts || [])
           .filter((f) => f.status === 'loaded')
@@ -891,8 +888,8 @@ async function run() {
       assert.equal(domReport.hasAboutPortfolioLink, false, `${vp.name}: #about must not show redundant portfolio link`);
       assert(domReport.loadedFamilies.includes('Lora'), `${vp.name}: Lora serif font failed to load`);
       assert(domReport.loadedFamilies.includes('Figtree'), `${vp.name}: Figtree sans font failed to load`);
-      assert.equal(domReport.expCards, 2, `${vp.name}: expected 2 experience cards`);
-      assert.equal(domReport.projectCards, 3, `${vp.name}: expected 3 project cards`);
+      assert.equal(domReport.expCards, 3, `${vp.name}: expected 3 experience cards`);
+      assert.equal(domReport.projectCards, 1, `${vp.name}: expected 1 project card`);
       assert.equal(domReport.skillGroups, 4, `${vp.name}: expected 4 skill groups`);
       assert.equal(domReport.contactItems, 5, `${vp.name}: expected 5 contact channels`);
       assert(
@@ -948,7 +945,7 @@ async function run() {
       await assertNoErrorsOrLocal404s(cdp, baseUrl, vp.name);
 
       console.log(
-        `PASS [${vp.name}]: 0 overflow (${domReport.docWidth}/${domReport.winWidth}), 2 exp, 3 projects, 4 skills, 5 contacts, geometry + tier layout${vp.tier === 'laptop' ? ' + full-width' : ''}${vp.scrollAndCapture ? ' + native scroll & anchors' : ''} ok`
+        `PASS [${vp.name}]: 0 overflow (${domReport.docWidth}/${domReport.winWidth}), 3 exp, 1 project, 4 skills, 5 contacts, geometry + tier layout${vp.tier === 'laptop' ? ' + full-width' : ''}${vp.scrollAndCapture ? ' + native scroll & anchors' : ''} ok`
       );
     }
 
@@ -1100,19 +1097,11 @@ async function run() {
       const lightApplied = document.documentElement.classList.contains('theme-light');
       const lightAvatarDarkOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-dark')).opacity);
       const lightAvatarLightOp = parseFloat(getComputedStyle(document.getElementById('hero-avatar-light')).opacity);
-      const lightSpotlightBg = getComputedStyle(document.querySelector('.project-entry--spotlight')).backgroundColor;
       const lightFooterBg = getComputedStyle(document.querySelector('.site-footer')).backgroundColor;
 
       document.querySelector('[data-theme-id="system"]').click();
       const systemDataset = document.documentElement.dataset.theme;
 
-      document.querySelector('[data-project-filter="fullstack"]').click();
-      const fullstackCount = document.querySelectorAll('[data-project-card]').length;
-      document.querySelector('[data-project-filter="backend"]').click();
-      const backendCount = document.querySelectorAll('[data-project-card]').length;
-      document.querySelector('[data-project-filter="cloud"]').click();
-      const cloudCount = document.querySelectorAll('[data-project-card]').length;
-      document.querySelector('[data-project-filter="all"]').click();
       const allCount = document.querySelectorAll('[data-project-card]').length;
 
       document.getElementById('open-resume-btn').click();
@@ -1158,12 +1147,8 @@ async function run() {
         lightApplied,
         lightAvatarDarkOp,
         lightAvatarLightOp,
-        lightSpotlightBg,
         lightFooterBg,
         systemDataset,
-        fullstackCount,
-        backendCount,
-        cloudCount,
         allCount,
         dialogOpen,
         dialogImgLoaded,
@@ -1189,18 +1174,11 @@ async function run() {
     const parseRgb = (str) => (str.match(/\d+/g) || []).slice(0, 3).map(Number);
     const minLuma = (rgb) => (rgb.length === 3 ? (rgb[0] + rgb[1] + rgb[2]) / 3 : 0);
     assert(
-      minLuma(parseRgb(interactive.lightSpotlightBg)) > 200,
-      `Light mode Medha spotlight must be light-themed, got ${interactive.lightSpotlightBg}`
-    );
-    assert(
       minLuma(parseRgb(interactive.lightFooterBg)) > 200,
       `Light mode footer must be light-themed, got ${interactive.lightFooterBg}`
     );
     assert.equal(interactive.systemDataset, 'system', 'Theme switcher system failed');
-    assert.equal(interactive.fullstackCount, 1, 'Fullstack filter should show 1 project');
-    assert.equal(interactive.backendCount, 1, 'Backend filter should show 1 project');
-    assert.equal(interactive.cloudCount, 1, 'Cloud filter should show 1 project');
-    assert.equal(interactive.allCount, 3, 'All filter should show 3 projects');
+    assert.equal(interactive.allCount, 1, 'Projects grid should show 1 project');
     assert(interactive.dialogOpen && interactive.dialogClosed, 'Resume dialog open/close failed');
     assert(interactive.dialogImgLoaded, 'Resume dialog preview image failed to load');
     assert.equal(interactive.copiedValue, 'vinayravindranatha@gmail.com', 'Copy email did not write expected address');

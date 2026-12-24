@@ -6,44 +6,41 @@ LinkedIn: https://linkedin.com/in/vi-naykr | GitHub: https://github.com/vi-nayKR
 
 ## Summary
 
-Full Stack Engineer with 3+ years of experience building high-concurrency Go (Golang), Node.js, and .NET backends, distributed systems, and enterprise React and Angular web applications across fintech, regulated gaming, and SaaS. Skilled in Go concurrency, PostgreSQL, SQL Server, Redis, TypeScript, RxJS, Auth0 RBAC, Docker, Kubernetes, and AWS.
+Full Stack Engineer with 3+ years of experience building high-concurrency Go (Golang), Node.js, and C# / .NET distributed backends and enterprise React and Angular applications across fintech, digital-asset custody, regulated gaming, and SaaS. Skilled in transaction integrity, multi-tenant Auth0 RBAC security, PostgreSQL, SQL Server, Redis, Docker, Kubernetes, and AWS.
 
 ## Technical Skills
 
 - **Frontend**: React, Angular (2+), TypeScript, JavaScript (ES6+), RxJS, Reactive Forms, Route Guards & Interceptors, HTML5, CSS3
 - **Backend & Distributed Systems**: Go (Golang) (Chi, pgx, Goroutines, Channels, gRPC), Node.js (Express.js), C# / ASP.NET Core Web API, REST APIs, WebSockets, NATS JetStream, Microservices
-- **Databases, Caching & Security**: PostgreSQL (PostGIS, Row-Level Locking, ACID Transactions, Keyset Pagination), SQL Server (SSMS), Redis (Pub/Sub, Caching, Session Locks, Nonce Protection), Auth0 (JWT, 2FA, Multi-Tenant RBAC), Azure Key Vault
-- **Cloud, DevOps & Observability**: AWS (S3, IAM, CloudWatch, ECS), Docker, Kubernetes (k3s), Argo CD (GitOps), GitHub Actions, GitLab CI/CD, Kustomize, OpenTelemetry, Prometheus, Grafana, Linux
+- **Databases, Caching & Security**: PostgreSQL (PostGIS, Row-Level Locking, ACID Transactions, Keyset Pagination), SQL Server (SSMS), Redis (Pub/Sub, Caching, Session Locks, Nonce Protection), Auth0 (JWT, Step-Up 2FA, Multi-Tenant RBAC), Azure Key Vault
+- **Cloud, DevOps & Observability**: AWS (S3, IAM, CloudWatch, ECS), Docker, Kubernetes, Argo CD (GitOps), GitHub Actions, GitLab CI/CD, Kustomize, OpenTelemetry, Prometheus, Grafana, Linux
 
 ## Professional Experience
 
-- **Liminal Custody (First Answer India Services Pvt Ltd)** — Software Engineer - Full Stack (Nov 2025 – Mar 2026 · Bengaluru, India):
-  - Engineered distributed MPC threshold signing across Node.js (liminal-node-api), LiminalJs, and @lmnl/cloudsigner with Azure Key Vault (ECDSA EVM/BTC, EdDSA Solana/Stellar), using Redis TTL session locks and idempotent rounds to prevent stuck sessions or double-signing.
-  - Built a short-circuiting Firewall Policy Engine (Node.js + Angular) evaluating per-org/wallet rules (allow/blocklists, velocity limits, IP/time/geo rules, FATF Travel Rule, async TRM Labs risk screening with fallback timeouts) with Redis caching and an Angular policy module.
-  - Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC & IP allowlist guards) with Redis nonce replay protection for step-up 2FA; built corresponding Angular guards, interceptors, and RxJS BehaviorSubject org switching on the frontend.
+- **Medha — Pandit & Yajman Discovery Platform (2-Member Bootstrapped Startup)** (Mar 2026 – Nov 2026 · https://github.com/vi-nayKR/medha-platform-api):
+  Stack: Go (Chi, pgx), React 19, TypeScript, PostgreSQL (PostGIS), Redis, Kubernetes (k3s), Argo CD
+  - Co-founded a 2-member bootstrapped ceremony discovery and booking platform (nominal booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web and admin UIs with RS256 JWT RBAC.
+  - Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, alongside PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.
+  - Engineered a scalable WebSocket chat gateway (Go goroutines, bounded worker pools, graceful shutdown, Redis Pub/Sub fan-out) and automated CI/CD & GitOps via GitHub Actions, Docker, Kustomize, Argo CD on k3s, Sealed Secrets, NetworkPolicies, and Traefik.
 
-- **Light & Wonder (LNW India Solutions Pvt Ltd)** — Senior Associate Software Engineer (Mar 2023 – Jul 2025 · Bengaluru, India · Promoted from Associate SE & Full-Stack Intern):
-  - Built high-throughput Go (Golang) telemetry-ingestion services and C# / .NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform collecting status and usage events across casino floor hardware.
-  - Developed C# / ASP.NET Core Web APIs for Engage, a cross-platform player management application powering player onboarding, profile management, and unified workflows across slot machines and table games.
+- **Liminal Custody (First Answer India Services Pvt Ltd)** — Software Engineer - Full Stack (Nov 2025 – Mar 2026 · Bengaluru, India):
+  - Engineered distributed MPC threshold-signing workflows across Node.js microservices, TypeScript SDKs, and Azure Key Vault (ECDSA EVM/BTC, EdDSA Solana/Stellar) with Redis TTL session locks and idempotent rounds to prevent stuck sessions and double-signing.
+  - Built a short-circuiting Firewall Policy Engine (Node.js + Angular) enforcing per-org/wallet rules (allow/blocklists, velocity limits, IP/time/geo rules, FATF Travel Rule, async TRM Labs risk screening with fallback timeouts) with Redis caching and an Angular policy module.
+  - Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC, IP allowlist guards) with Redis nonce replay protection for step-up 2FA, paired with Angular guards, interceptors, and RxJS BehaviorSubject org switching.
+
+- **Light & Wonder (LNW India Solutions Pvt Ltd)** — Senior Associate Software Engineer (Aug 2023 – Jul 2025 · Bengaluru, India):
+  - Built high-throughput Go (Golang) telemetry-ingestion services and C# / .NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform ingesting continuous status and usage events across casino floor hardware.
+  - Developed C# / ASP.NET Core Web APIs for Engage, a cross-platform player management system powering onboarding, profile management, and unified workflows across slot machines and table games.
   - Led frontend modernization for 2 enterprise clients, rewriting legacy AngularJS screens to Angular and migrating Angular apps to React with modular UI components, routing, state management, and REST APIs.
   - Diagnosed and resolved a critical Angular / RxJS WebSocket subscription memory leak causing slot-machine terminals to hang after ~1 hour of operation, restoring multi-day hardware uptime.
+  - Software Engineering Intern (Mar 2023 – Jul 2023): Completed a 16-week Full Stack engineering internship, earning full-time conversion to Associate Software Engineer.
 
 ## Projects
 
-- **Medha — Pandit & Yajman Discovery Platform (2-Member Bootstrapped Startup)** (Mar 2026 – Nov 2026):
-  Stack: Go (Chi, pgx), React 19, TypeScript, PostgreSQL (PostGIS), Redis, Kubernetes (k3s), Argo CD
-  - Co-founded a 2-member bootstrapped pandit–yajman ceremony discovery & booking platform (nominal pandit booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web & admin UIs with RS256 JWT RBAC.
-  - Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, alongside PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.
-  - Engineered a scalable WebSocket chat gateway using Go goroutines, bounded worker pools, graceful shutdown, and Redis Pub/Sub fan-out across pods.
-  - Automated multi-environment CI/CD & GitOps via GitHub Actions, Docker, Kustomize, and Argo CD on Kubernetes (k3s), Sealed Secrets, default-deny NetworkPolicies, and Traefik.
-
 - **Distributed Payments & Ledger Engine** (https://github.com/vi-nayKR/payments):
-  Stack: Go, PostgreSQL, Redis, gRPC, NATS JetStream, Docker
-  - Engineered a double-entry ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox streaming over NATS JetStream and Redis idempotency keys in Docker.
-
-- **Cloud-Native Kubernetes Resilience Suite** (https://github.com/vi-nayKR/k8s-resilience):
-  Stack: Go, Kubernetes, Docker, Kustomize, Conftest/Rego, Bash
-  - Engineered a scratch-based Go probe service validated by 19 Conftest/Rego CI policy checks and 7 kind game days; paired maxUnavailable=0, PDB minAvailable=2, and a 5s preStop hook to eliminate worker-drain 503s (0 failed 250ms probes).
+  Stack: Go, PostgreSQL, Redis, gRPC (mTLS), NATS JetStream, OpenTelemetry, Docker
+  - Engineered a double-entry ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox streaming over NATS JetStream, and Redis idempotency keys in Docker.
+  - Built a lease-based transfer saga orchestrator (hold, capture, compensating release, Redis velocity/risk screening) across 6 mTLS-secured Go services, verified via repeatable-read reconciliation, OpenTelemetry tracing, and a Toxiproxy chaos harness.
 
 ## Education
 

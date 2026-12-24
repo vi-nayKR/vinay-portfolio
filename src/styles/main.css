@@ -1531,6 +1531,10 @@ dialog.resume-dialog::backdrop {
     align-items: stretch;
   }
 
+  .exp-card:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+
   .exp-card {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
