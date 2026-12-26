@@ -34,6 +34,10 @@ const STALE_TEXT = [
   'Founding Full-Stack Engineer',
   'Open to Opportunities',
   'ECS, ALB',
+  'AI and Full-Stack Engineer',
+  '21 bounded contexts',
+  '<200 ms p95',
+  'preventing double bookings',
 ];
 
 function sleep(ms) {
@@ -883,13 +887,13 @@ async function run() {
         };
       })()`);
 
-      assert.equal(domReport.title, 'Vinay K R | Full Stack Engineer');
+      assert.equal(domReport.title, 'Vinay K R | Backend & Distributed Systems Engineer');
       assert.equal(domReport.hasVkrBadge, false, `${vp.name}: header brand must not contain VKR monogram badge`);
       assert.equal(domReport.hasAboutPortfolioLink, false, `${vp.name}: #about must not show redundant portfolio link`);
       assert(domReport.loadedFamilies.includes('Lora'), `${vp.name}: Lora serif font failed to load`);
       assert(domReport.loadedFamilies.includes('Figtree'), `${vp.name}: Figtree sans font failed to load`);
       assert.equal(domReport.expCards, 3, `${vp.name}: expected 3 experience cards`);
-      assert.equal(domReport.projectCards, 1, `${vp.name}: expected 1 project card`);
+      assert.equal(domReport.projectCards, 2, `${vp.name}: expected 2 project cards`);
       assert.equal(domReport.skillGroups, 4, `${vp.name}: expected 4 skill groups`);
       assert.equal(domReport.contactItems, 5, `${vp.name}: expected 5 contact channels`);
       assert(
@@ -907,10 +911,11 @@ async function run() {
 
       for (const requiredText of [
         'Vinay K R',
-        'Full Stack Engineer',
+        'Backend & Distributed Systems Engineer',
         'Immediate Joiner',
         'Liminal Custody',
         'Light & Wonder',
+        'TestSagaResumesAfterCrash',
         '8.65/10.0',
         '2019 – 2023',
         '10.1109/NMITCON58196.2023.10275962',
@@ -945,7 +950,7 @@ async function run() {
       await assertNoErrorsOrLocal404s(cdp, baseUrl, vp.name);
 
       console.log(
-        `PASS [${vp.name}]: 0 overflow (${domReport.docWidth}/${domReport.winWidth}), 3 exp, 1 project, 4 skills, 5 contacts, geometry + tier layout${vp.tier === 'laptop' ? ' + full-width' : ''}${vp.scrollAndCapture ? ' + native scroll & anchors' : ''} ok`
+        `PASS [${vp.name}]: 0 overflow (${domReport.docWidth}/${domReport.winWidth}), 3 exp, 2 projects, 4 skills, 5 contacts, geometry + tier layout${vp.tier === 'laptop' ? ' + full-width' : ''}${vp.scrollAndCapture ? ' + native scroll & anchors' : ''} ok`
       );
     }
 
@@ -1178,7 +1183,7 @@ async function run() {
       `Light mode footer must be light-themed, got ${interactive.lightFooterBg}`
     );
     assert.equal(interactive.systemDataset, 'system', 'Theme switcher system failed');
-    assert.equal(interactive.allCount, 1, 'Projects grid should show 1 project');
+    assert.equal(interactive.allCount, 2, 'Projects grid should show 2 projects');
     assert(interactive.dialogOpen && interactive.dialogClosed, 'Resume dialog open/close failed');
     assert(interactive.dialogImgLoaded, 'Resume dialog preview image failed to load');
     assert.equal(interactive.copiedValue, 'vinayravindranatha@gmail.com', 'Copy email did not write expected address');

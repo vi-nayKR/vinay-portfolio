@@ -17,9 +17,8 @@ const NAV_ITEMS = [
 
 const PROJECT_FILTERS = [
   { id: 'all', label: 'All Projects' },
-  { id: 'fullstack', label: 'Full-Stack & SaaS' },
   { id: 'backend', label: 'Backend & Distributed' },
-  { id: 'cloud', label: 'Cloud & K8s' },
+  { id: 'fullstack', label: 'Booking & Full-Stack' },
 ];
 
 const ICONS = {
@@ -113,7 +112,7 @@ function renderProjectsGrid(filterId) {
 
   container.innerHTML = filtered
     .map((project) => {
-      const isFeatured = filterId === 'all' && project.id === 'medha';
+      const isFeatured = false;
       const bullets = Array.isArray(project.bullets) ? project.bullets : [];
       const hasRepo = Boolean(project.repoUrl);
       const toneClass =
@@ -293,12 +292,16 @@ function renderApp() {
                 </div>
                 <figcaption class="portrait-details">
                   <div class="portrait-stat-row">
-                    <span class="portrait-stat-k">Experience</span>
-                    <span class="portrait-stat-v">3+ Years</span>
+                    <span class="portrait-stat-k">Salaried FT</span>
+                    <span class="portrait-stat-v">~2 yrs 4 mos</span>
                   </div>
                   <div class="portrait-stat-row">
-                    <span class="portrait-stat-k">Focus</span>
-                    <span class="portrait-stat-v">Fintech · Gaming · SaaS</span>
+                    <span class="portrait-stat-k">Hands-on</span>
+                    <span class="portrait-stat-v">3+ yrs total</span>
+                  </div>
+                  <div class="portrait-stat-row">
+                    <span class="portrait-stat-k">Core Stack</span>
+                    <span class="portrait-stat-v">Go · Postgres · Redis</span>
                   </div>
                   <div class="portrait-stat-row">
                     <span class="portrait-stat-k">Status</span>
@@ -316,7 +319,7 @@ function renderApp() {
           <div class="section-header">
             <p class="section-kicker">Capabilities</p>
             <h2 class="section-title">Technical Skills</h2>
-            <p class="section-subtitle">Production technologies across high-concurrency backends, enterprise React and Angular interfaces, relational &amp; cache engines, and cloud observability.</p>
+            <p class="section-subtitle">Go, PostgreSQL, Redis, Node.js, and TypeScript across distributed backends, real-time messaging, cloud deployments, and enterprise UIs.</p>
           </div>
           <div class="skills-grid">
             ${skills
@@ -342,7 +345,7 @@ function renderApp() {
           <div class="section-header">
             <p class="section-kicker">Career History</p>
             <h2 class="section-title">Experience</h2>
-            <p class="section-subtitle">Co-founded a Go &amp; React ceremony booking platform and delivered distributed MPC custody workflows, real-time slot telemetry pipelines, and modern React &amp; Angular web applications.</p>
+            <p class="section-subtitle">Co-founded a Go &amp; React ceremony marketplace, worked on custody transaction controls in Node.js/TypeScript, and built Go telemetry ingestion and .NET APIs at Light &amp; Wonder.</p>
           </div>
           <div class="experience-list">
             ${experience
@@ -394,7 +397,7 @@ function renderApp() {
             <div class="section-header">
               <p class="section-kicker">Engineering Work</p>
               <h2 class="section-title">Projects</h2>
-              <p class="section-subtitle">Double-entry ledger microservice and lease-based transfer saga orchestrator in Go with gRPC (mTLS), PostgreSQL, Redis, and NATS JetStream.</p>
+              <p class="section-subtitle">Flagship Go projects covering lost-capture-reply ledger recovery and modular-monolith booking and chat with honest architectural boundaries.</p>
             </div>
             ${
               portfolioData.projects.length > 1
@@ -453,6 +456,7 @@ function renderApp() {
                   <span class="badge-pill">${escapeHtml(publication.role)}</span>
                 </div>
                 <h3 class="panel-title">${escapeHtml(publication.title)}</h3>
+                ${publication.summary ? `<p class="panel-subtitle">${escapeHtml(publication.summary)}</p>` : ''}
                 <p class="doi-line">
                   DOI:
                   <a class="doi-link" href="${escapeHtml(publication.doiUrl)}" target="_blank" rel="noopener noreferrer">

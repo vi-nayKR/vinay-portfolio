@@ -1,4 +1,4 @@
-# Vinay K R — Full Stack Engineer
+# Vinay K R — Backend & Distributed Systems Engineer
 
 Location: Bengaluru, India | Availability: Immediate Joiner
 Phone: +91-7975893210 | Email: vinayravindranatha@gmail.com
@@ -6,41 +6,47 @@ LinkedIn: https://linkedin.com/in/vi-naykr | GitHub: https://github.com/vi-nayKR
 
 ## Summary
 
-Full Stack Engineer with 3+ years of experience building high-concurrency Go (Golang), Node.js, and C# / .NET distributed backends and enterprise React and Angular applications across fintech, digital-asset custody, regulated gaming, and SaaS. Skilled in transaction integrity, multi-tenant Auth0 RBAC security, PostgreSQL, SQL Server, Redis, Docker, Kubernetes, and AWS.
+Backend & Distributed Systems Engineer in Bengaluru (immediate joiner) building Go, PostgreSQL, Redis, Node.js, and TypeScript services where retries, concurrency, and failure recovery matter. ~2 yrs 4 mos in salaried full-time roles (Light & Wonder, Liminal Custody), a separate 16-week internship, and ~9 mos co-founding Medha — over 3 years of hands-on engineering overall.
 
 ## Technical Skills
 
-- **Frontend**: React, Angular (2+), TypeScript, JavaScript (ES6+), RxJS, Reactive Forms, Route Guards & Interceptors, HTML5, CSS3
-- **Backend & Distributed Systems**: Go (Golang) (Chi, pgx, Goroutines, Channels, gRPC), Node.js (Express.js), C# / ASP.NET Core Web API, REST APIs, WebSockets, NATS JetStream, Microservices
-- **Databases, Caching & Security**: PostgreSQL (PostGIS, Row-Level Locking, ACID Transactions, Keyset Pagination), SQL Server (SSMS), Redis (Pub/Sub, Caching, Session Locks, Nonce Protection), Auth0 (JWT, Step-Up 2FA, Multi-Tenant RBAC), Azure Key Vault
-- **Cloud, DevOps & Observability**: AWS (S3, IAM, CloudWatch, ECS), Docker, Kubernetes, Argo CD (GitOps), GitHub Actions, GitLab CI/CD, Kustomize, OpenTelemetry, Prometheus, Grafana, Linux
+- **Backend & Distributed Systems**: Go (Golang) (Chi, pgx, Goroutines, Channels, gRPC), Node.js (Express.js), TypeScript, C# / ASP.NET Core Web API, REST APIs, WebSockets, NATS JetStream, Transactional Outbox, Saga Recovery
+- **Databases, Caching & Security**: PostgreSQL (PostGIS, Transactions, Keyset Pagination), SQL Server (SSMS), Redis (Pub/Sub, Caching, Rate Limiting), Auth0 (JWT, Multi-Tenant RBAC, Step-Up 2FA), AsyncLocalStorage, Azure Key Vault
+- **Cloud, CI/CD & Observability**: Docker, GitHub Actions, GitLab CI/CD, Linux, Kubernetes (app-level), AWS (S3, IAM, CloudWatch, ECS), OpenTelemetry, Prometheus, Grafana
+- **Frontend**: React, Angular (2+), RxJS, JavaScript (ES6+), Reactive Forms, Route Guards & Interceptors, HTML5, CSS3
 
 ## Professional Experience
 
-- **Medha — Pandit & Yajman Discovery Platform (2-Member Bootstrapped Startup)** (Mar 2026 – Nov 2026 · https://github.com/vi-nayKR/medha-platform-api):
-  Stack: Go (Chi, pgx), React 19, TypeScript, PostgreSQL (PostGIS), Redis, Kubernetes (k3s), Argo CD
-  - Co-founded a 2-member bootstrapped ceremony discovery and booking platform (nominal booking fee; shut down Nov 2026 after CAC validation), building a Go modular monolith (Chi, pgx) and React 19 / TypeScript web and admin UIs with RS256 JWT RBAC.
-  - Built a context-propagated PostgreSQL transaction executor with unique constraints preventing double bookings, alongside PostGIS (GIST) spatial discovery and keyset pagination sustaining <200 ms p95 REST latency.
-  - Engineered a scalable WebSocket chat gateway (Go goroutines, bounded worker pools, graceful shutdown, Redis Pub/Sub fan-out) and automated CI/CD & GitOps via GitHub Actions, Docker, Kustomize, Argo CD on k3s, Sealed Secrets, NetworkPolicies, and Traefik.
+- **Medha — Co-founder (2-Member Bootstrapped Startup · Closed Nov 2026)** (Mar 2026 – Nov 2026 · Bengaluru, India · https://github.com/vi-nayKR/medha-platform-api):
+  - Co-founded a 2-member bootstrapped marketplace connecting families with verified Pandits for ceremonies; owned the Go modular monolith (Chi, pgx) and React/TypeScript web and admin interfaces. Closed Nov 2026 because customer acquisition cost was too high relative to revenue per booking.
+  - Built PostGIS spatial discovery (ST_DWithin/ST_Distance with 50 km/100 km expansion and weighted ranking), keyset pagination, and masked lead workflows where event creation leaves dispatch with an admin.
+  - Coordinated lead acceptance, match recording, fee state, event status, and conversation setup in a PostgreSQL transaction executor (WithTx), with uniqueness enforced on (pandit_id, event_id); event-level conditional claim is the documented hardening step for cross-provider exclusivity.
+  - Built persistent chat in PostgreSQL with Redis Pub/Sub cross-pod fan-out to WebSocket hubs (single writer per socket, bounded worker pool of 20 workers / 1,000 queued jobs), plus Docker builds and GitHub Actions deployment.
 
-- **Liminal Custody (First Answer India Services Pvt Ltd)** — Software Engineer - Full Stack (Nov 2025 – Mar 2026 · Bengaluru, India):
-  - Engineered distributed MPC threshold-signing workflows across Node.js microservices, TypeScript SDKs, and Azure Key Vault (ECDSA EVM/BTC, EdDSA Solana/Stellar) with Redis TTL session locks and idempotent rounds to prevent stuck sessions and double-signing.
-  - Built a short-circuiting Firewall Policy Engine (Node.js + Angular) enforcing per-org/wallet rules (allow/blocklists, velocity limits, IP/time/geo rules, FATF Travel Rule, async TRM Labs risk screening with fallback timeouts) with Redis caching and an Angular policy module.
-  - Implemented layered multi-tenant Auth0 JWT middleware (AsyncLocalStorage context, composable RBAC, IP allowlist guards) with Redis nonce replay protection for step-up 2FA, paired with Angular guards, interceptors, and RxJS BehaviorSubject org switching.
+- **Liminal Custody (First Answer India Services Pvt Ltd)** — Software Engineer - Full Stack (Nov 2025 – Early Mar 2026 · ~4 months · Bengaluru, India):
+  - Worked on the Node.js and TypeScript transaction-control layer covering signing session orchestration, chain-specific SDK integrations (ECDSA on EVM/BTC, EdDSA on Solana/Stellar), Azure Key Vault integration, and Redis TTL coordination across retry-safe rounds.
+  - Contributed to org and wallet firewall policy checks (allow/blocklists, velocity, IP/time/geo rules, Travel Rule party data) and async TRM Labs risk screening where explicit denials block and unavailable results quarantine for review.
+  - Implemented layered multi-tenant Auth0 JWT middleware (issuer, audience, algorithm, and expiry verification; AsyncLocalStorage request-scoped tenant context; composable RBAC and IP allowlist checks) and step-up verification challenges bound to user, org, and action.
+  - Paired backend authorisation with Angular route guards, interceptors, and org switching that clears prior tenant state and cancels stale in-flight requests.
 
 - **Light & Wonder (LNW India Solutions Pvt Ltd)** — Senior Associate Software Engineer (Aug 2023 – Jul 2025 · Bengaluru, India):
-  - Built high-throughput Go (Golang) telemetry-ingestion services and C# / .NET Core APIs for CONNEXUS, a real-time slot-machine tracking platform ingesting continuous status and usage events across casino floor hardware.
-  - Developed C# / ASP.NET Core Web APIs for Engage, a cross-platform player management system powering onboarding, profile management, and unified workflows across slot machines and table games.
-  - Led frontend modernization for 2 enterprise clients, rewriting legacy AngularJS screens to Angular and migrating Angular apps to React with modular UI components, routing, state management, and REST APIs.
-  - Diagnosed and resolved a critical Angular / RxJS WebSocket subscription memory leak causing slot-machine terminals to hang after ~1 hour of operation, restoring multi-day hardware uptime.
-  - Software Engineering Intern (Mar 2023 – Jul 2023): Completed a 16-week Full Stack engineering internship, earning full-time conversion to Associate Software Engineer.
+  - Built Go telemetry-ingestion services for CONNEXUS that collected slot-machine heartbeats and activity/fault events in buffered channels and flushed batches by size or timer into SQL Server (with audit triggers) served by .NET APIs.
+  - Developed C# / ASP.NET Core Web APIs for Engage covering onboarding and profile workflows shared across slot-machine and table-game clients using parameterised SQL Server queries.
+  - Led two separate client UI rewrites (AngularJS to Angular, and Angular to React) — mapping workflows, trimming REST API payloads with backend engineers, and verifying parity before cutover.
+  - Diagnosed and fixed an iVIEW RxJS WebSocket subscription memory leak and repeated video fetches on constrained 2 GB terminals that froze after ~1 hour; tied subscriptions to component destruction and reused cached video, restoring multi-day uptime.
+  - Intern (Mar 2023 – Jul 2023): Completed a 16-week internship, converted full-time to Associate Software Engineer.
 
 ## Projects
 
 - **Distributed Payments & Ledger Engine** (https://github.com/vi-nayKR/payments):
-  Stack: Go, PostgreSQL, Redis, gRPC (mTLS), NATS JetStream, OpenTelemetry, Docker
-  - Engineered a double-entry ledger microservice in Go using gRPC protobuf contracts, PostgreSQL row-locked ACID transactions, transactional outbox streaming over NATS JetStream, and Redis idempotency keys in Docker.
-  - Built a lease-based transfer saga orchestrator (hold, capture, compensating release, Redis velocity/risk screening) across 6 mTLS-secured Go services, verified via repeatable-read reconciliation, OpenTelemetry tracing, and a Toxiproxy chaos harness.
+  - Built 6 Go services (gateway, auth, transfer, wallet, notification, webhook) around a double-entry ledger: POST /v1/transfers returns 202 Accepted with Idempotency-Key (replays carry Idempotent-Replayed: true; payload mismatch returns 422) and balances hold, capture, or release entries per currency.
+  - Solves lost-capture-reply recovery: if the wallet commits a capture and the RPC reply is lost, the lease-based saga worker retries the same idempotent capture using the transfer ID as the hold ID — verified by TestSagaResumesAfterCrash.
+  - Runs 5 wallet reconciliation checks in one Repeatable Read snapshot: trial balance by currency, per-transaction balance, negative customer wallets, system holds balance vs open holds, and stale unpublished outbox rows (transactional outbox to NATS JetStream).
+
+- **Medha Platform API** (https://github.com/vi-nayKR/medha-platform-api):
+  - Structured as 21 top-level internal Go packages (17 product/support areas + 4 shared: config, infra, platform, server) in one deployable so booking writes share a single PostgreSQL transaction.
+  - Booking flow: family posts ceremony -> admin reviews & dispatches shortlist (auto-assignment disabled in event creation) -> masked leads & interest -> WithTx confirmation updating lead, match, fee state, event, and conversation.
+  - Explicit boundaries: uniqueness covers (pandit_id, event_id) rather than cross-provider event exclusivity, and the chat worker pool (20 workers / 1,000 queue) handles live fan-out separately from durable PostgreSQL history.
 
 ## Education
 
@@ -48,7 +54,7 @@ Full Stack Engineer with 3+ years of experience building high-concurrency Go (Go
 
 ## Publications
 
-- Co-author, "Data Visualisation of Time Tradable Assets Using Machine Learning," IEEE NMITCON, 2023 (DOI: 10.1109/NMITCON58196.2023.10275962 · https://doi.org/10.1109/NMITCON58196.2023.10275962)
+- Co-author, "Data Visualisation of Time Tradable Assets Using Machine Learning," IEEE NMITCON, 2023 (DOI: 10.1109/NMITCON58196.2023.10275962 · https://doi.org/10.1109/NMITCON58196.2023.10275962) — Angular, Plotly, and Python FastAPI.
 
 ## Links
 
